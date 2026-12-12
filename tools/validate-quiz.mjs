@@ -58,14 +58,14 @@ function loadApp({ storage, speech, storageThrowsOnAccess = false }) {
   context.scrollTo = () => {};
   vm.createContext(context);
   vm.runInContext(SEEDED_RANDOM, context);
-  for (const file of ["data.js", "visuals.js", "images.js", "ecf_data.js", "tts.js", "reperes.js", "app.js"]) {
+  for (const file of ["data.js", "visuals.js", "images.js", "ecf_data.js", "tts.js", "reperes.js", "tracks.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
   }
   vm.runInContext("globalThis.__App = App; globalThis.__Store = Store; globalThis.__TTS = TTS; globalThis.__typo = typo; globalThis.__sentenceCase = sentenceCase;", context);
   const spoken = [];
   if(!speech)context.__TTS.speakChunks = (chunks) => { spoken.push(chunks); };
   const press = (key) => keyListeners.forEach((fn) => fn({ key, ctrlKey: false, metaKey: false, altKey: false, preventDefault() {} }));
-  return { tts:context.__TTS, App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
+  return { playerForTest:()=>vm.runInContext('Recorded.player',context), tts:context.__TTS, App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
 }
 
 function memoryStorage() {
@@ -243,6 +243,33 @@ for (const [label, options] of [["méthodes en erreur", { storage: blocked }], [
   assert(App.filtered.length===22,"Filtre vidéo incomplet");
   App.openEcf(App.filtered[0]);App.ecfNav(1);
   assert(App.ecf.i===App.filtered[1],"Navigation hors filtre");
+}
+
+// Le lecteur doit démarrer au toucher même si aucune API de synthèse n’existe.
+{
+  const starts=[];
+  class Player {
+    pause(){this.paused=true;}
+    play(){this.paused=false;starts.push(this.src);return Promise.resolve();}
+  }
+  const {App:quiz,tts,playerForTest}=loadApp({storage:blocked,speech:{
+    Audio:Player,setTimeout(){return 1},clearTimeout(){}
+  }});
+  const data={};data.window=data;
+  vm.runInNewContext(fs.readFileSync("tracks.js","utf8"),data);
+  tts.naturalPauses=false;
+  quiz.startSubQuiz(0,0);
+  const first=quiz.quiz.list[0],player=playerForTest();
+  assert(starts[0]===data.VOICE_TRACKS[first.q.text],"Démarrage immédiat de la question en MP3");
+  player.onended();
+  player.onended();
+  assert(starts[1]===data.VOICE_TRACKS["Réponse A."]&&starts[2]===data.VOICE_TRACKS[first.shown.choices.A],"Lettre et choix mélangé en MP3");
+  const stale=player.onended;
+  quiz.answer("A");
+  stale();
+  assert(!tts.speaking&&player.paused&&starts.length===3,"Aucun redémarrage après une réponse");
+  quiz.reread();
+  assert(starts[3]===starts[0],"Réécoute du même MP3");
 }
 
 if (failures.length) {

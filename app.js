@@ -62,6 +62,7 @@ function normalizeSettings(raw){
   if(src.rate!==undefined)out.rate=safeNum(src.rate,.5,2,.94);
   if(typeof src.naturalPauses==="boolean")out.naturalPauses=src.naturalPauses;
   if(src.speechVersion!==undefined)out.speechVersion=safeInt(src.speechVersion,20);
+  if(typeof src.recorded==="boolean")out.recorded=src.recorded;
   if(typeof src.autoread==="boolean")out.autoread=src.autoread;
   return out;
 }
@@ -163,13 +164,122 @@ function splitSentences(t){
   const m=(t||"").match(/[^.!?]+[.!?]*\s*/g);
   return m?m.map(s=>s.trim()).filter(Boolean):((t&&t.trim())?[t.trim()]:[]);
 }
+/* Un seul élément audio persistant. Le premier play() est synchrone avec le
+   geste, puis on réutilise le lecteur autorisé pour les choix mélangés. */
+const Recorded = {
+  player:null, timer:null, token:0,
+  // Certains lecteurs WebKit ne passent pas par le service worker pour les médias.
+  async prepare(file){
+    if(!window.caches)return null;
+    const cached=await caches.match(file);
+    if(cached)return cached.blob();
+    const res=await fetch(file);
+    if(!res.ok||res.status!==200)return null;
+    const blob=await res.blob();
+    if(!blob.size)return null;
+    try{
+      const cache=await caches.open("cdlr-audio-1");
+      await cache.put(file,new Response(blob,{headers:{"Content-Type":"audio/mpeg"}}));
+    }catch{}
+    return blob;
+  },
+  release(){
+    if(this.url)URL.revokeObjectURL(this.url);
+    this.url=null;
+    clearTimeout(this.retry);
+  },
+  clips(chunks,quiz){
+    const labels=quiz?Object.keys(quiz.choices):[];
+    const lines=quiz?[quiz.text,...labels.flatMap(l=>["Réponse "+l+".",quiz.choices[l]])]:chunks;
+    if(!window.VOICE_TRACKS||!lines.length||!lines.every(line=>Object.prototype.hasOwnProperty.call(VOICE_TRACKS,line)))return null;
+    return lines.map(line=>VOICE_TRACKS[line]);
+  },
+  stop(){
+    this.token++;
+    this.release();
+    clearTimeout(this.timer);
+    const p=this.player;
+    if(p){
+      p.onplaying=p.onended=p.onerror=p.onwaiting=p.ontimeupdate=null;
+      p.pause();
+    }
+  },
+  play(files,rate,pauses,finish,fail){
+    const p=this.player||(this.player=new Audio());
+    const token=this.token;
+    const prepared=new Map();
+    const prepare=file=>{
+      if(!prepared.has(file))prepared.set(file,this.prepare(file).catch(()=>null));
+      return prepared.get(file);
+    };
+    let index=0,attempt=0;
+    let fallback=null;
+    const next=()=>{
+      if(token!==this.token)return;
+      if(index===files.length){this.stop();finish();return;}
+      this.release();
+      const current=++attempt;
+      const valid=()=>token===this.token&&current===attempt;
+      const file=files[index];
+      const error=e=>{
+        if(!valid())return;
+        if(!fallback&&e?.name!=="NotAllowedError"){
+          retry();return;
+        }
+        this.stop();
+        fail(e?.name==="NotAllowedError");
+      };
+      let retrying=false;
+      const retry=async()=>{
+        if(retrying||!valid())return;
+        retrying=true;
+        const blob=await prepare(file);
+        if(!valid()||(p.currentTime>0&&!p.error))return;
+        if(!blob){this.stop();fail(false);return;}
+        fallback=blob;
+        next();
+      };
+      const watch=()=>{
+        if(!valid())return;
+        clearTimeout(this.timer);
+        this.timer=setTimeout(()=>{if(valid()){this.stop();fail(false);}},12000);
+      };
+      p.onplaying=()=>{if(valid()){clearTimeout(this.timer);clearTimeout(this.retry);}};
+      p.onwaiting=watch;
+      p.onerror=error;
+      p.onended=()=>{
+        if(!valid())return;
+        clearTimeout(this.timer);
+        fallback=null;index++;
+        if(pauses&&index===1&&index<files.length)this.timer=setTimeout(next,180);
+        else next();
+      };
+      p.src=fallback?(this.url=URL.createObjectURL(fallback)):file;
+      if(!fallback&&IS_IOS){
+        prepare(file);
+        this.retry=setTimeout(()=>{if(valid()&&!p.currentTime)retry();},1300);
+      }
+      p.defaultPlaybackRate=rate;
+      p.playbackRate=rate;
+      watch();
+      try{p.play()?.catch(error);}catch(e){error(e);}
+      if(IS_IOS&&files[index+1])prepare(files[index+1]);
+    };
+    next();
+  }
+};
+
 const TTS_CORE=window.CODE_TTS_CORE;
 const TTS = {
   voices:[],voice:null,rate:.94,mode:"natural",naturalPauses:true,speaking:false,
   _pauseTimer:null,_voiceTimer:null,_runId:0,_ready:null,_watch:null,_current:null,
   supported:!!window.speechSynthesis&&!!window.SpeechSynthesisUtterance&&!!TTS_CORE,
   init(){
-    if(!this.supported)return;
+    if(!this.supported){
+      this.rate=Store.get("rate",.94);
+      this.naturalPauses=Store.get("naturalPauses",true);
+      return;
+    }
     // Migration unique : l'ancien réglage 1.0 et la voix mémorisée pouvaient
     // conserver une voix système robotisée malgré l'arrivée de voix naturelles.
     if(Store.get("speechVersion",0)<2){
@@ -195,6 +305,8 @@ const TTS = {
     if(this.supported&&!this.voices.length)this.refresh();
   },
   status(active){
+    const test=$("#testVoice");
+    if(test)test.textContent=active?"Arrêter":"Tester le son";
     const button=$("#listenNow");
     if(button){
       button.innerHTML=ic("i-speaker","sm")+(active?"Arrêter":"Écouter");
@@ -210,6 +322,7 @@ const TTS = {
   clean(text){return TTS_CORE.normalizeSpeech(String(text||"").replace(/\s*\*\s*/g," "));},
   cancel(){
     this._runId++;
+    Recorded.stop();
     this._ready=this._current=null;
     clearTimeout(this._voiceTimer);
     clearTimeout(this._watch);
@@ -221,7 +334,26 @@ const TTS = {
   speakChunks(chunks,opts){
     opts=opts||{};
     this.cancel();
-    if(!this.supported){toast("Lecture vocale indisponible sur ce navigateur.");opts.onend?.();return;}
+    const files=!opts.system&&Store.get("recorded",true)&&(opts.course?[opts.course]:Recorded.clips(chunks,opts.quiz));
+    if(files&&typeof Audio!=="undefined"){
+      document.querySelector("video")?.pause?.();
+      this.speaking=true;this.status(true);
+      const done=()=>{this.speaking=false;this.status(false);opts.onend?.();};
+      Recorded.play(files,this.rate,this.naturalPauses,done,blocked=>{
+        if(!blocked&&this.supported){
+          toast("MP3 indisponible, essai avec la voix de l’appareil.");
+          this.speakChunks(chunks,{...opts,system:true});return;
+        }
+        this.speaking=false;this.status(false);opts.onend?.(true);
+        toast(blocked?"Lecture bloquée. Appuie à nouveau sur Écouter.":"Audio indisponible. Vérifie la connexion.");
+      });
+      if(opts.course){
+        const p=Recorded.player;
+        p.ontimeupdate=()=>{if(p.duration)opts.onprogress?.(p.currentTime,p.duration);};
+      }
+      return;
+    }
+    if(!this.supported){toast("Lecture vocale indisponible sur ce navigateur.");opts.onend?.(true);return;}
     if(!this.voice)this.refresh();
     const items=(chunks||[]).flatMap(chunk=>{
       const source=typeof chunk==="string"?{text:chunk}:chunk||{};
@@ -314,7 +446,8 @@ const TTS = {
   speak(text,opts){this.speakChunks([{text,pauseAfter:0}],opts);},
   pauseToggle(){if(!this.supported)return;if(speechSynthesis.paused)speechSynthesis.resume();else if(speechSynthesis.speaking)speechSynthesis.pause();},
   test(){
-
+    if(this.speaking){this.cancel();return;}
+    if(Store.get("recorded",true)&&window.VOICE_TEST)return this.speakChunks([VOICE_TEST]);
     this.speakChunks(TTS_CORE.quizSequence({
       text:"À l’approche de cette zone, la vitesse est limitée à 50 km/h. Que faites-vous ?",
       choices:{A:"Je ralentis progressivement.",B:"J’accélère jusqu’au panneau."}
@@ -329,6 +462,7 @@ const App = {
   start(){
     Store.init();
     TTS.init();
+    if(!TTS.supported)this.fillVoices();
     this.bindSettings();
     this.go("home");
   },
@@ -384,7 +518,7 @@ const App = {
       </button>`;
     }).join("");
     app.innerHTML=`
-      ${TTS.supported?"":`<div class="alert">La synthèse vocale n'est pas disponible dans ce navigateur. L'application fonctionne, mais sans lecture audio. Essaie Chrome, Edge ou Safari.</div>`}
+      ${TTS.supported?"":`<div class="alert">Les quiz, les fiches et les cours utilisent les MP3 intégrés.</div>`}
       <button class="card exam" onclick="App.go('ecfList')">
         <img class="examShot" src="media/Renault_Clio_Phase_2_interior.jpg" alt="">
         <span class="txt"><b>Les 100 questions de l'examinateur</b><small>Photos, vidéos et schémas · Préparer l’oral</small></span>
@@ -485,15 +619,19 @@ const App = {
     const startRead=()=>{
       playing=true;setPlay(true);info.textContent="Lecture en cours…";
       TTS.speakChunks(chunks,{
+        course:"audio/cours-"+String(DATA.themes.flatMap(t=>t.subthemes).indexOf(s)).padStart(2,"0")+".mp3",
         onprogress:(d,tot)=>{bar.style.width=Math.round(d/tot*100)+"%";},
-        onend:()=>{playing=false;setPlay(false);info.textContent="Lecture terminée";bar.style.width="100%";}
+        onend:failed=>{playing=false;setPlay(false);info.textContent=failed?"Lecture indisponible":"Lecture terminée";bar.style.width=failed?"0":"100%";}
       });
     };
     play.onclick=()=>{
       if(!playing){
+        if(TTS.speaking&&Recorded.player?.ontimeupdate){
+          Recorded.player.play().then(()=>{setPlay(true);playing=true;info.textContent="Lecture en cours…";}).catch(()=>TTS.cancel());return;
+        }
         if(TTS.supported&&speechSynthesis.paused){speechSynthesis.resume();setPlay(true);playing=true;info.textContent="Lecture en cours…";return;}
         startRead();
-      }else{TTS.pauseToggle();playing=false;setPlay(false);info.textContent="En pause";}
+      }else{if(Recorded.player?.ontimeupdate)Recorded.player.pause();else TTS.pauseToggle();playing=false;setPlay(false);info.textContent="En pause";}
     };
     $("#rStop").onclick=()=>{TTS.cancel();playing=false;setPlay(false);info.textContent="Écouter la leçon";bar.style.width="0";};
   },
@@ -549,7 +687,8 @@ const App = {
   },
   readItem(item){
     const shown=item.shown;
-    TTS.speakChunks(TTS_CORE.quizSequence({text:item.q.text,choices:shown.choices},Object.keys(shown.choices)));
+    const quiz={text:item.q.text,choices:shown.choices};
+    TTS.speakChunks(TTS_CORE.quizSequence(quiz,Object.keys(shown.choices)),{quiz});
   },
   audioBar(){
     return `<div class="audioBar"><button id="listenNow" class="listen" onclick="App.toggleSpeech()">${ic("i-speaker","sm")}Écouter</button>
@@ -845,11 +984,12 @@ const App = {
   },
 
   /* ---------- Réglages ---------- */
-  openSettings(){$("#chkAuto").checked=Store.get("autoread",true);$("#modalBg").classList.add("show");this.fillVoices();},
-  closeSettings(){$("#modalBg").classList.remove("show");},
+  openSettings(){TTS.cancel();$("#chkAuto").checked=Store.get("autoread",true);$("#modalBg").classList.add("show");this.fillVoices();},
+  closeSettings(){TTS.cancel();$("#modalBg").classList.remove("show");},
   fillVoices(){
     const sel=$("#selVoice"); if(!sel)return; sel.innerHTML="";
-    const natural=el("option",null,"Automatique · voix la plus naturelle (conseillé)");natural.value="auto:natural";sel.appendChild(natural);
+    const embedded=el("option",null,"Français intégré · MP3 (conseillé)");embedded.value="recorded";sel.appendChild(embedded);
+    const natural=el("option",null,"Voix système · automatique");natural.value="auto:natural";sel.appendChild(natural);
     const offline=el("option",null,"Automatique · voix française locale uniquement");offline.value="auto:offline";sel.appendChild(offline);
     if(TTS.voices.length){
       const group=document.createElement("optgroup");group.label="Choisir manuellement";
@@ -861,13 +1001,19 @@ const App = {
       });
       sel.appendChild(group);
     }
-    if(TTS.mode==="manual"&&TTS.voice)sel.value="manual:"+TTS.voice.voiceURI;
+    if(Store.get("recorded",true))sel.value="recorded";
+    else if(TTS.mode==="manual"&&TTS.voice)sel.value="manual:"+TTS.voice.voiceURI;
     else sel.value="auto:"+TTS.mode;
     this.updateVoiceInfo();
   },
   updateVoiceInfo(){
     const state=$("#voiceState"),hint=$("#voiceHint");if(!state||!hint)return;
     state.innerHTML="";
+    if(Store.get("recorded",true)){
+      state.appendChild(el("span","voice-chip local","Voix intégrée · MP3"));
+      hint.textContent="Quiz, fiches et cours lus par la voix intégrée. Sur iPhone, vérifie le volume multimédia et la sortie Bluetooth.";
+      return;
+    }
     const meta=TTS_CORE.voiceMeta(TTS.voice);
     if(!TTS.voice){
       state.appendChild(el("span","voice-chip remote","Voix française indisponible"));
@@ -888,10 +1034,10 @@ const App = {
       :`Cette voix est plus naturelle, mais le navigateur ou le système peut utiliser un service distant pour la synthèse. Choisis le mode local si tu veux une lecture strictement hors ligne.`)+`<br>${install}`;
   },
   useNaturalVoice(){
-    TTS.mode="natural";TTS.rate=.94;TTS.naturalPauses=true;TTS.pick("","natural");
+    TTS.cancel();Store.s.recorded=true;TTS.mode="natural";TTS.rate=.94;TTS.naturalPauses=true;TTS.pick("","natural");
     Store.s.voiceMode="natural";Store.s.rate=.94;Store.s.naturalPauses=true;Store.s.speechVersion=2;Store.saveS();
     $("#rngRate").value=.94;$("#rateVal").textContent="0.94×";$("#chkNatural").checked=true;
-    this.fillVoices();TTS.test();toast("Réglage naturel activé");
+    this.fillVoices();TTS.test();toast("Voix intégrée activée");
   },
   bindSettings(){
     const r=$("#rngRate"),rv=$("#rateVal"),auto=$("#chkAuto"),natural=$("#chkNatural"),sel=$("#selVoice");
@@ -902,7 +1048,10 @@ const App = {
     auto.onchange=()=>{Store.set("autoread",auto.checked);const box=$(".audioBar input");if(box)box.checked=auto.checked;if(!auto.checked)TTS.cancel();};
     natural.onchange=()=>{TTS.naturalPauses=natural.checked;Store.set("naturalPauses",natural.checked);};
     sel.onchange=()=>{
+      TTS.cancel();
       const value=sel.value;
+      Store.set("recorded",value==="recorded");
+      if(value==="recorded"){this.updateVoiceInfo();return;}
       if(value==="auto:natural"||value==="auto:offline"){
         const mode=value.slice(5);TTS.pick("",mode);Store.s.voiceMode=mode;Store.s.voiceURI="";
       }else{

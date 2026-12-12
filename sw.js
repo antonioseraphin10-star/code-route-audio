@@ -1,6 +1,6 @@
 /* Service Worker — Code de la Route Révision Audio
    Stratégie : app-shell en cache (offline), réseau d'abord pour la navigation. */
-const CACHE = "cdlr-v14";
+const CACHE = "cdlr-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,8 @@ const ASSETS = [
   "./media/Treadwear_indicators.jpg",
   "./media/Treadwear_indicators.mp4",
   "./app.js",
+  "./tracks.js",
+  "./audio/0000.mp3",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -73,8 +75,8 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   if (!sameOrigin(req)) return;
-  if (req.headers.has("Range") && new URL(req.url).pathname.endsWith(".mp4")) {
-    e.respondWith(videoRange(req));
+  if (/\.mp[34]$/.test(new URL(req.url).pathname)) {
+    e.respondWith(mediaResponse(req));
     return;
   }
   // Pages : réseau d'abord (pour récupérer les mises à jour), repli cache hors-ligne.
@@ -100,19 +102,31 @@ self.addEventListener("fetch", e => {
   );
 });
 
-// Safari demande souvent les vidéos par tranches, même hors connexion.
-async function videoRange(req) {
-  const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("Range"));
-  const cached = await caches.match(req.url);
-  if (!cached || !match) return fetch(req);
-  const blob = await cached.blob();
+// Safari demande souvent les médias par tranches, même hors connexion.
+// Conserver uniquement les fichiers complets pour les prochaines lectures.
+async function mediaResponse(req) {
+  const url = new URL(req.url);
+  let file = await caches.match(req.url);
+  if (!file) {
+    const response = await fetch(req.url);
+    if (!response.ok || response.status !== 200) return response;
+    const copy = response.clone();
+    try {
+      const cache = await caches.open("cdlr-audio-1");
+      await cache.put(req.url,copy);
+    } catch { /* La lecture reste possible si le stockage est plein. */ }
+    file = response;
+  }
+  const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("Range") || "");
+  if (!match) return file;
+  const blob = await file.blob();
   const start = Number(match[1]);
   const end = match[2] ? Math.min(Number(match[2]), blob.size - 1) : blob.size - 1;
   if (start > end) return new Response(null, {status:416, headers:{"Content-Range":"bytes */"+blob.size}});
   return new Response(blob.slice(start,end+1), {
     status:206,
     headers:{
-      "Content-Type":"video/mp4",
+      "Content-Type":url.pathname.endsWith(".mp3")?"audio/mpeg":"video/mp4",
       "Content-Length":String(end-start+1),
       "Content-Range":`bytes ${start}-${end}/${blob.size}`,
       "Accept-Ranges":"bytes"

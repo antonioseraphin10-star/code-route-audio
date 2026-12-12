@@ -11,14 +11,14 @@ Application web (PWA) pour réviser le **code de la route** (permis B) avec **le
 👉 **Installation sur iPhone / iPad / Android** : ouvre l'adresse dans le navigateur, puis « **Ajouter à l'écran d'accueil** ». L'app s'installe comme une vraie application et fonctionne **hors-ligne**.
 
 ## Fonctionnalités
-- 🔊 Lecture automatique avec sélection de la meilleure voix française, rythme naturel et pauses pédagogiques
+- 🔊 Lecture automatique en MP3 avec voix système en secours, rythme naturel et pauses pédagogiques
 - 📚 10 thématiques · 67 leçons · **517 questions** avec correction immédiate
 - 📖 Fiches de cours lisibles et écoutables
 - 🎯 Quiz par leçon, par thème, ou « quiz surprise » de 40 questions
 - 🔀 Ordre des réponses mélangé à chaque série : impossible de deviner « A » par habitude
 - 📊 Suivi graphique : précision globale et par thème, activité, courbe de progression, points faibles
 - 🔁 Rejeu des erreurs · ⬇️ export / ⬆️ import de la progression
-- 📱 PWA installable, responsive, 100 % hors-ligne
+- 📱 PWA installable, responsive, contenus hors ligne et audio mis en cache à l’écoute
 
 ## Réglages
 Roue dentée ⚙️ :
@@ -26,10 +26,10 @@ Roue dentée ⚙️ :
 - **voix la plus naturelle** : privilégie une voix française améliorée ou neuronale disponible dans le navigateur ;
 - **voix locale uniquement** : exclut les services vocaux distants et conserve un fonctionnement strictement hors ligne ;
 - choix manuel de la voix, vitesse de lecture et pauses naturelles ;
-- bouton de comparaison avec un exemple proche d'une vraie question.
+- bouton **Tester le son** et lien direct vers le fichier MP3 de test.
 
 ## Confidentialité
-La progression est stockée **localement** sur l'appareil (`localStorage`) et le code de l'application n'envoie aucune donnée à un serveur.
+La progression est stockée **localement** sur l'appareil (`localStorage`) et reste sur l’appareil. Les requêtes des MP3 sont adressées au site GitHub Pages.
 
 Une voix marquée **« service vocal distant »** peut toutefois transmettre le texte au service de synthèse du navigateur ou du système. Pour exclure ce traitement, choisir **« voix française locale uniquement »** dans les réglages.
 
@@ -79,4 +79,10 @@ Support pédagogique indépendant de révision. Vérifier les règles à jour su
 
 Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec vidéo**. Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
 
-**Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les médias sont enregistrés avec l’application après le premier chargement en ligne.
+**Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les images et vidéos sont enregistrées au premier chargement. Les MP3 nécessitent une connexion à la première écoute puis sont mis en cache, selon le navigateur et l’espace disponible.
+
+## Voix intégrée · v15
+
+Les 517 questions, les propositions, les 100 fiches et les 67 cours disposent de pistes françaises générées avec Piper et [SIWIS medium](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD). [Corpus SIWIS](https://datashare.is.ed.ac.uk/handle/10283/2353) sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les fichiers sont synthétiques. Le modèle et le moteur ne sont pas distribués avec le site.
+
+Le lecteur réutilise un seul élément audio. Il suit les choix mélangés à l’écran avec une piste par lettre et par proposition. Après modification des textes, mettre à jour les enregistrements et les correspondances dans `tracks.js`. Les fichiers de cours sont numérotés à partir de zéro, dans l’ordre des sous-thèmes.
