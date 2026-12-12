@@ -1,0 +1,131 @@
+// Repères indicatifs. Les numéros viennent de ECF_DATA, y compris les doublons.
+window.Reperes=(()=>{
+  const photos={
+    mirror:["Rear-view_mirror","Dcoetzee (attribution présumée)","DP","Languette sous le rétroviseur intérieur"],
+    light:["Hazard_warning_flasher_button","Santeri Viinamäki","SA","Commande des feux de détresse"],
+    dash:["Renault_Clio_Phase_2_interior","ContextCreator","CC0","Poste de conduite d’une Renault Clio"],
+    battery:["Car_battery","Azorbli","SA","Batterie à droite sur cette photo"],
+    oil:["Checking_the_oil_level_in_a_car_engine","Nenad Stojković / Shixart1985","BY","Extrémité de la jauge d’huile"],
+    jet:["Car_windscreen_washer","Santeri Viinamäki","SA","Gicleur sur le capot"],
+    tread:["Treadwear_indicators","Schumi4ever","SA","Témoins entourés dans les rainures"],
+    tire:["Tire_code","Schumi4ever","SA","Inscriptions sur le flanc du pneu"]
+  };
+  const licenses={SA:["CC BY-SA 4.0","by-sa/4.0"],BY:["CC BY 2.0","by/2.0"],CC0:["CC0","zero/1.0"],DP:["Domaine public"]};
+  function media(key){
+    const [file,author,lic,alt]=photos[key], [name,path]=licenses[lic];
+    const url=lic==="CC0"?"publicdomain":"licenses";
+    const rights=path?`<a href="https://creativecommons.org/${url}/${path}/" target="_blank" rel="noopener">${name}</a>`:name;
+    return `<figure class="real">
+      <video playsinline controls preload="none" poster="media/${file}.jpg" src="media/${file}.mp4" aria-label="${alt}, vidéo muette sous-titrée" onplay="TTS.cancel()"></video>
+      <figcaption><strong>${alt}</strong><span>Vidéo guidée · 9 s</span></figcaption>
+      <details><summary>Photo et licence</summary><a href="https://commons.wikimedia.org/wiki/File:${file}.jpg" target="_blank" rel="noopener">${author}</a> · Wikimedia Commons · ${rights}. Vidéo annotée sous la même licence.</details>
+    </figure>`;
+  }
+  const groups=[
+    ["Poste de conduite","1 65","Cherche la molette avec un phare et des chiffres, souvent à gauche du volant."],
+    ["Sous le capot","2 50","Cherche le bouchon avec un pare-brise et des jets. Les gicleurs se trouvent à l’extérieur du réservoir."],
+    ["Habitacle","3 67","Regarde sous le miroir. Sur certains modèles, le passage en mode nuit est automatique.","mirror"],
+    ["Roues","4 68","Observe la partie entre la jante et la bande de roulement. Repère toute coupure ou bosse.","tire"],
+    ["Poste de conduite","5 69","Repère la commande des essuie-glaces et ses positions de vitesse."],
+    ["Avant et arrière","6","Compare les deux plaques et vérifie que tous les caractères sont lisibles."],
+    ["Habitacle","7 71","Repère le gilet à bandes réfléchissantes à portée de main."],
+    ["Sous le capot","8 70","Repère les graduations du réservoir de liquide de frein sans ouvrir le bouchon."],
+    ["Documents","9 41","Repère le certificat d’immatriculation parmi les documents du véhicule."],
+    ["Vitrages","10","Regarde les lames en caoutchouc au contact de la vitre."],
+    ["Tableau de bord","11","Cherche la petite pompe à carburant et la jauge associée.","dash"],
+    ["Sous le capot","12 72","Repère le vase d’expansion et ses graduations. Ne l’ouvre jamais à chaud."],
+    ["Console centrale","13 73","Le rectangle avec des flèches ondulées représente la lunette arrière. Le symbole du pare-brise est courbé."],
+    ["Avant et arrière","14 74","Repère les clignotants du côté du trottoir, y compris le répétiteur latéral."],
+    ["Tableau de bord","15 75","Cherche la burette avec une goutte. Ce voyant concerne la pression d’huile."],
+    ["Arrière","16","Observe le ou les feux rouges de brouillard à l’arrière."],
+    ["Habitacle","17 77","Identifie l’éthylotest parmi les équipements du véhicule."],
+    ["Avant et arrière","18 76","Observe les clignotants des deux côtés du véhicule.","light"],
+    ["Poste de conduite","19","Cherche le levier de verrouillage sous la colonne de direction.","dash"],
+    ["Avant","20 78","Repère les projecteurs avant. Le voyant des feux de route est bleu."],
+    ["Console centrale","21 79","Cherche le pare-brise courbé avec des flèches montantes sur la commande de ventilation."],
+    ["Sous le capot","22 80","Distingue la tige de mesure du bouchon de remplissage.","oil"],
+    ["Tableau de bord","23","Repère le rectangle avec les signes plus et moins."],
+    ["Sous le capot","24","Repère le bloc avec deux bornes. Son emplacement dépend du modèle.","battery"],
+    ["Tableau de bord","25 55 81","Repère le témoin de freinage sur le combiné d’instruments.","dash"],
+    ["Avant","26 82","Observe les projecteurs avant. Le symbole des feux de croisement a des rayons inclinés."],
+    ["Tableau de bord","27 83","Cherche le thermomètre au-dessus de vaguelettes."],
+    ["Arrière","28","Repère les catadioptres qui renvoient la lumière des autres véhicules."],
+    ["Tableau de bord","29","Cherche la silhouette d’une voiture avec une porte ouverte."],
+    ["Avant et arrière","30","Repère les feux de position aux deux extrémités du véhicule."],
+    ["Console centrale","31 85","Repère le bouton marqué d’un double triangle.","light"],
+    ["Roues","32 84","Sur le flanc, cherche un symbole ou la mention TWI. Il indique où trouver le relief dans la rainure montré ici.","tread"],
+    ["Poste de conduite","33","Cherche le repère du régulateur, souvent marqué CRUISE."],
+    ["Arrière","34","Repère la trappe sur le côté du véhicule, puis le bouchon derrière elle."],
+    ["Poste de conduite","35","Repère le symbole du klaxon sur le volant, sans appuyer.","dash"],
+    ["Sous le capot","36","Cherche le bouchon portant une burette sur le moteur. La jauge sert à mesurer le niveau."],
+    ["Habitacle","37 87","Regarde côté passager, sur le flanc du tableau de bord ou dans la boîte à gants selon le modèle."],
+    ["Roues","38 86","Cherche l’étiquette dans l’encadrement de porte ou la trappe à carburant. Lis la ligne correspondant au véhicule chargé."],
+    ["Tableau de bord","39 89","Repère la silhouette traversée par une ceinture diagonale."],
+    ["Arrière","40","Regarde les petites lampes qui éclairent la plaque arrière."],
+    ["Places arrière","42 88","Cherche la commande sur le chant de la portière arrière ouverte."],
+    ["Poste de conduite","43 91","Cherche le symbole orange des feux de brouillard arrière, avec les rayons vers la droite."],
+    ["Arrière","44","Repère les feux blancs de recul."],
+    ["Poste de conduite","45","Repère le bouton à la base d’une tige de l’appui-tête."],
+    ["Arrière","46 90","Pense aussi au troisième feu stop, situé plus haut."],
+    ["Tableau de bord","47","Cherche les témoins lumineux sur le combiné d’instruments.","dash"],
+    ["Avant","48 64","Repère la commande intérieure puis le verrou sous le bord avant du capot."],
+    ["Console centrale","49 93","Repère la silhouette de voiture avec une flèche qui tourne à l’intérieur."],
+    ["Poste de conduite","51 95","Repère le phare bleu avec des rayons horizontaux."],
+    ["Avant","52 92","Cherche les feux de jour dans les blocs optiques avant ou le pare-chocs."],
+    ["Documents","53","Repère le formulaire de constat parmi les documents."],
+    ["Coffre","54 94","Regarde sous le plancher du coffre ou dans les rangements latéraux."],
+    ["Avant","56 96","Repère l’arrière du bloc optique sous le capot. L’accès varie selon le modèle."],
+    ["Poste de conduite","57","Cherche la commande du limiteur, souvent marquée LIM."],
+    ["Coffre","58 98","Cherche la trappe derrière le feu dans la garniture du coffre."],
+    ["Poste de conduite","59 97","Cherche le dessin rectangulaire de la vitre arrière avec un balai."],
+    ["Coffre","60 62","Repère la poignée du hayon puis le verrou au seuil du coffre."],
+    ["Places arrière","61","Cherche les deux ancrages entre l’assise et le dossier."],
+    ["Tableau de bord","63 99","Repère le symbole en forme de pneu avec un point d’exclamation."],
+    ["Avant","66 100","Cherche les buses sur le capot, à la base du pare-brise ou sur les balais.","jet"]
+  ];
+  const byId=new Map();
+  for(const [zone,ids,hint,photo] of groups)
+    for(const n of ids.split(" "))byId.set(+n,{zone,hint,photo});
+  function diagram(zone){
+    const areas={
+      "Avant":[[41,60]],"Arrière":[[270,60]],"Avant et arrière":[[41,60],[270,60]],
+      "Roues":[[81,19],[235,19],[81,101],[235,101]],"Coffre":[[247,60]],
+      "Sous le capot":[[74,60]],"Vitrages":[[112,60],[219,60]],
+      "Poste de conduite":[[142,39]],"Console centrale":[[143,60]],
+      "Tableau de bord":[[128,38]],"Habitacle":[[163,60]],"Places arrière":[[193,60]]
+    };
+    if(!areas[zone])return "";
+    return `<svg viewBox="0 0 310 120" class="carMap" role="img" aria-label="Vue de dessus, avant à gauche. Zone indicative — ${zone}">
+      <path d="M25 51L14 60 25 69" fill="none" stroke="#7195c2" stroke-width="4"/>
+      <path d="M63 20H99 M217 20H253 M63 100H99 M217 100H253" stroke="#0f203a" stroke-width="16" stroke-linecap="round"/>
+      <rect x="36" y="17" width="240" height="86" rx="29" fill="#d2e3f6" stroke="#7195c2" stroke-width="2"/>
+      <path d="M126 24Q95 60 126 96H211Q234 60 211 24Z" fill="#243d5c"/>
+      <path d="M129 25V95M207 25V95" stroke="#82a7ce" stroke-width="3"/>
+      <g fill="#7394ba"><rect x="145" y="29" width="24" height="25" rx="7"/><rect x="145" y="66" width="24" height="25" rx="7"/><rect x="181" y="29" width="19" height="62" rx="6"/></g>
+      <circle cx="136" cy="41" r="7" stroke="#fff" fill="none"/>
+      <path d="M269 30V42M269 78V90" stroke="#da5252" stroke-width="6"/>
+      ${areas[zone].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" stroke="#162b47" stroke-width="2" fill="#ffce44"/><circle cx="${x}" cy="${y}" r="4" fill="#142743"/>`).join("")}</svg>`;
+  }
+  // Pictogrammes simplifiés, visibles seulement après révélation.
+  const symbols=[
+    [[13,73],'<rect x="7" y="12" width="50" height="42" rx="4"/><path d="M19 48c7-9-6-13 0-22m13 22c7-9-6-13 0-22m13 22c7-9-6-13 0-22M15 28l4-6 4 6m5 0 4-6 4 6m5 0 4-6 4 6"/>'],
+    [[23],'<path d="M6 19h52v30H6zm9 0v-6h8v6m18 0v-6h8v6M13 34h10m17 0h10m-5-5v10"/>'],
+    [[15,75],'<path d="M8 24h23l6 5 18-8 3 4-19 14H12L4 29zM20 24v-7m-6 0h12"/><path d="M53 34q-9 13 0 13 9 0 0-13" fill="currentColor"/>'],
+    [[51,95,20,78],'<path d="M32 13v38c34 0 34-38 0-38M6 16h18M6 24h18M6 32h18M6 40h18M6 48h18"/>'],
+    [[26,82],'<path d="M32 13v38c34 0 34-38 0-38M6 23l18-7M6 31l18-7M6 39l18-7M6 47l18-7M6 55l18-7"/>'],
+    [[27,83],'<path d="M29 34V10a3 3 0 0 1 6 0v24a8 8 0 1 1-6 0M36 13h8m-8 7h8m-8 7h8M5 51q7-5 14 0t14 0 14 0 12 0M5 58q7-5 14 0t14 0 14 0 12 0"/>'],
+    [[63,99],'<path d="M16 10Q-3 44 17 51H47Q67 44 48 10M32 17v16M32 41v1M14 54h36"/>'],
+    [[31,85,18,76],'<path d="M32 7 59 54H5ZM32 22 46 46H18Z"/>'],
+    [[2,50],'<path d="M6 33Q32 17 58 33L50 51Q32 41 14 51ZM32 45Q28 5 6 17M32 45Q36 5 58 17M32 27V7" stroke-dasharray="116 0 5 5"/>']
+  ];
+  function symbol(n){
+    const row=symbols.find(([ids])=>ids.includes(n));
+    return row?`<svg class="symbol" aria-label="Pictogramme simplifié" role="img" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${row[1]}</svg>`:"";
+  }
+  function guide(n){
+    const {zone,hint,photo}=byId.get(n);
+    return `<aside class="guide">${diagram(zone)}<div>${symbol(n)}<b>${zone}</b><p>${hint}</p><small>Emplacement indicatif selon le modèle.</small></div></aside>${photo?media(photo):""}`;
+  }
+  const quiz={261:"mirror",273:"mirror",285:"mirror",299:"mirror",334:"tread",399:"light",445:"tread",446:"tire",447:"tire",449:"tire",451:"tire"};
+  return {byId,guide,quizMedia:id=>quiz[id]?media(quiz[id]):""};
+})();

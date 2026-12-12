@@ -74,3 +74,9 @@ Ils vérifient le contenu, la voix, la liste des fichiers hors ligne et le moteu
 
 ---
 Support pédagogique indépendant de révision. Vérifier les règles à jour sur les sources officielles avant publication ou usage professionnel.
+
+## Révisions visuelles et audio
+
+Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec vidéo**. Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
+
+**Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les médias sont enregistrés avec l’application après le premier chargement en ligne.

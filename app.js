@@ -166,8 +166,8 @@ function splitSentences(t){
 const TTS_CORE=window.CODE_TTS_CORE;
 const TTS = {
   voices:[],voice:null,rate:.94,mode:"natural",naturalPauses:true,speaking:false,
-  _pauseTimer:null,_voiceTimer:null,_runId:0,_unlocked:false,
-  supported:("speechSynthesis" in window)&&!!TTS_CORE,
+  _pauseTimer:null,_voiceTimer:null,_runId:0,_ready:null,_watch:null,_current:null,
+  supported:!!window.speechSynthesis&&!!window.SpeechSynthesisUtterance&&!!TTS_CORE,
   init(){
     if(!this.supported)return;
     // Migration unique : l'ancien réglage 1.0 et la voix mémorisée pouvaient
@@ -182,26 +182,23 @@ const TTS = {
     this.rate=Store.get("rate",.94);
     this.mode=Store.get("voiceMode","natural");
     this.naturalPauses=Store.get("naturalPauses",true);
-    const load=()=>{
-      const all=speechSynthesis.getVoices();
-      this.voices=TTS_CORE.sortVoices(all,"natural");
-      this.pick(Store.get("voiceURI",""),this.mode);
-      App.fillVoices&&App.fillVoices();
-    };
-    load();
-    speechSynthesis.onvoiceschanged=load;
+    this.refresh();
+    speechSynthesis.onvoiceschanged=()=>{this.refresh();this._ready?.();};
+  },
+  refresh(){
+    try{this.voices=TTS_CORE.sortVoices(speechSynthesis.getVoices());}
+    catch{this.voices=[];}
+    this.pick(Store.get("voiceURI",""),this.mode);
+    App.fillVoices();
   },
   unlock(){
-    if(this._unlocked||!this.supported)return;
-    this._unlocked=true;
-    try{const utterance=new SpeechSynthesisUtterance(" ");utterance.volume=0;utterance.rate=2;speechSynthesis.speak(utterance);}catch(e){}
-    if(!this.voices.length){
-      this._voiceTimer=setTimeout(()=>{
-        this.voices=TTS_CORE.sortVoices(speechSynthesis.getVoices(),"natural");
-        this.pick(Store.get("voiceURI",""),this.mode);
-        App.fillVoices&&App.fillVoices();
-        this._voiceTimer=null;
-      },180);
+    if(this.supported&&!this.voices.length)this.refresh();
+  },
+  status(active){
+    const button=$("#listenNow");
+    if(button){
+      button.innerHTML=ic("i-speaker","sm")+(active?"Arrêter":"Écouter");
+      button.setAttribute("aria-pressed",String(active));
     }
   },
   scoreVoice(voice,mode){return TTS_CORE.scoreVoice(voice,mode||this.mode);},
@@ -213,6 +210,10 @@ const TTS = {
   clean(text){return TTS_CORE.normalizeSpeech(String(text||"").replace(/\s*\*\s*/g," "));},
   cancel(){
     this._runId++;
+    this._ready=this._current=null;
+    clearTimeout(this._voiceTimer);
+    clearTimeout(this._watch);
+    this.status(false);
     this.speaking=false;
     if(this._pauseTimer){clearTimeout(this._pauseTimer);this._pauseTimer=null;}
     if(this.supported){try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.cancel();}catch(e){}}
@@ -220,15 +221,8 @@ const TTS = {
   speakChunks(chunks,opts){
     opts=opts||{};
     this.cancel();
-    if(!this.supported){opts.onend&&opts.onend();return;}
-    if(!this.voice){
-      this.voices=TTS_CORE.sortVoices(speechSynthesis.getVoices(),"natural");
-      this.pick(Store.get("voiceURI",""),this.mode);
-    }
-    if(!this.voice){
-      toast("Aucune voix française compatible. Ouvre les réglages de la voix.");
-      opts.onend&&opts.onend();return;
-    }
+    if(!this.supported){toast("Lecture vocale indisponible sur ce navigateur.");opts.onend?.();return;}
+    if(!this.voice)this.refresh();
     const items=(chunks||[]).flatMap(chunk=>{
       const source=typeof chunk==="string"?{text:chunk}:chunk||{};
       const parts=TTS_CORE.segmentSpeech(this.clean(source.text),240);
@@ -239,13 +233,14 @@ const TTS = {
       }));
     });
     if(!items.length){opts.onend&&opts.onend();return;}
-    this.speaking=true;
+    document.querySelector("video")?.pause?.();
+    this.speaking=true;this.status(true);
     const runId=this._runId;
     let idx=0;
     const total=items.length,self=this;
     const finish=()=>{
       if(runId!==self._runId)return;
-      self.speaking=false;
+      self.speaking=false;self.status(false);self._current=null;
       self._pauseTimer=null;
       opts.onend&&opts.onend();
     };
@@ -253,43 +248,73 @@ const TTS = {
       if(runId!==self._runId||!self.speaking)return;
       if(idx>=total){finish();return;}
       const item=items[idx],utterance=new SpeechSynthesisUtterance(item.text);
+      if(self.mode==="offline"&&!self.voice){finish();toast("Voix locale indisponible.");return;}
       if(self.voice)utterance.voice=self.voice;
       utterance.lang=(self.voice&&self.voice.lang)||"fr-FR";
       utterance.rate=clamp(self.rate*item.rateFactor,.5,2);
       utterance.pitch=1;
+      self._current=utterance;
+      const valid=()=>runId===self._runId&&self._current===utterance;
       const advance=()=>{
-        if(runId!==self._runId)return;
+        if(!valid())return;
+        clearTimeout(self._watch);self._current=null;
         idx++;
         opts.onprogress&&opts.onprogress(idx,total);
         const wait=self.naturalPauses?item.pauseAfter:0;
         if(wait){self._pauseTimer=setTimeout(next,wait);}else next();
       };
-      utterance.onend=advance;
-      utterance.onerror=event=>{
-        if(runId!==self._runId)return;
-        if(!item.retried&&self.mode==="natural"&&self.voice&&!self.voice.localService&&/network|voice-unavailable|synthesis-failed/.test(event.error||"")){
-          const local=TTS_CORE.selectVoice(self.voices,{mode:"offline"});
-          if(local){
-            item.retried=true;self.voice=local;App.updateVoiceInfo&&App.updateVoiceInfo();
-            toast("Voix distante indisponible : passage à une voix locale.");
-            next();return;
-          }
+      const fail=()=>{
+        if(!valid())return;
+        clearTimeout(self._watch);
+        self._current=null;
+        try{speechSynthesis.cancel();}catch{}
+        // Certains navigateurs refusent la première demande avant voiceschanged.
+        if(!utterance.voice&&!item.retried&&!self.voices.length){
+          item.retried=true;
+          self._ready=()=>{
+            if(!self.voice)return;
+            clearTimeout(self._voiceTimer);self._ready=null;next();
+          };
+          self._voiceTimer=setTimeout(()=>{
+            self._ready=null;self.refresh();next();
+          },1400);
+          return;
         }
-        advance();
+        const local=self.voices.find(v=>v.localService&&v!==utterance.voice);
+        if(!item.retried&&(local||(utterance.voice&&self.mode!=="offline"))){
+          item.retried=true;
+          self.voice=local||null;
+          self._pauseTimer=setTimeout(next,80);
+          return;
+        }
+        finish();
+        toast("Lecture interrompue. Appuie sur Écouter ou change de voix.");
       };
-      try{speechSynthesis.speak(utterance);}catch(e){advance();}
+      utterance.onstart=()=>{if(valid())clearTimeout(self._watch);};
+      utterance.onend=advance;
+      utterance.onerror=fail;
+      self._watch=setTimeout(fail,5000);
+      try{speechSynthesis.speak(utterance);}catch{fail();}
     };
     const start=()=>{
       if(runId!==self._runId)return;
-      try{speechSynthesis.resume();}catch(e){}
+      clearTimeout(self._voiceTimer);self._ready=null;
+      if(!self.voice&&self.mode==="offline"){
+        finish();toast("Installe une voix française locale ou change de mode.");return;
+      }
+      try{if(speechSynthesis.paused)speechSynthesis.resume();}catch{}
       next();
     };
-    if(IS_IOS)this._pauseTimer=setTimeout(start,90);else start();
+    // Conserver le geste utilisateur sur Safari. En mode local, attendre une voix vérifiée.
+    if(!this.voice&&this.mode==="offline"){
+      this._ready=()=>{if(this.voice)start();};
+      this._voiceTimer=setTimeout(()=>{this.refresh();start();},1800);
+    }else start();
   },
   speak(text,opts){this.speakChunks([{text,pauseAfter:0}],opts);},
   pauseToggle(){if(!this.supported)return;if(speechSynthesis.paused)speechSynthesis.resume();else if(speechSynthesis.speaking)speechSynthesis.pause();},
   test(){
-    this._unlocked=true;
+
     this.speakChunks(TTS_CORE.quizSequence({
       text:"À l’approche de cette zone, la vitesse est limitée à 50 km/h. Que faites-vous ?",
       choices:{A:"Je ralentis progressivement.",B:"J’accélère jusqu’au panneau."}
@@ -361,8 +386,8 @@ const App = {
     app.innerHTML=`
       ${TTS.supported?"":`<div class="alert">La synthèse vocale n'est pas disponible dans ce navigateur. L'application fonctionne, mais sans lecture audio. Essaie Chrome, Edge ou Safari.</div>`}
       <button class="card exam" onclick="App.go('ecfList')">
-        <span class="pic">${ic("t-exam")}</span>
-        <span class="txt"><b>Les 100 questions de l'examinateur</b><small>Vérifications, sécurité et premiers secours&nbsp;: l'oral du jour&nbsp;J</small></span>
+        <img class="examShot" src="media/Renault_Clio_Phase_2_interior.jpg" alt="">
+        <span class="txt"><b>Les 100 questions de l'examinateur</b><small>Photos, vidéos et schémas · Préparer l’oral</small></span>
         <span class="go">${ic("i-arrow")}</span>
       </button>
       <div class="sect"><h2>Thèmes</h2><span>${DATA.themes.length} thèmes · ${totalSub} leçons</span></div>
@@ -507,7 +532,7 @@ const App = {
       <div class="card qcard">
         <div class="qtags">
           <span class="tag">${esc(item.sid)} · ${esc(item.stitle)}</span>
-          <button class="listen" onclick="App.reread()">${ic("i-speaker","sm")}Écouter</button>
+          ${this.audioBar()}
         </div>
         ${visHtml}
         <p class="qtext">${typo(q.text)}</p>
@@ -518,6 +543,7 @@ const App = {
           <span class="ftip">Clavier&nbsp;: <kbd>A</kbd> à <kbd>D</kbd> pour répondre · <kbd>R</kbd> réécouter · <kbd>Entrée</kbd> suivante</span>
         </div>
       </div>`;
+    window.scrollTo(0,0);
     Q.answered=false;
     if(Store.get("autoread",true))this.readItem(item);
   },
@@ -525,6 +551,16 @@ const App = {
     const shown=item.shown;
     TTS.speakChunks(TTS_CORE.quizSequence({text:item.q.text,choices:shown.choices},Object.keys(shown.choices)));
   },
+  audioBar(){
+    return `<div class="audioBar"><button id="listenNow" class="listen" onclick="App.toggleSpeech()">${ic("i-speaker","sm")}Écouter</button>
+      <label><input type="checkbox" ${Store.get("autoread",true)?"checked":""} onchange="App.autoSpeech(this.checked)">Lecture auto</label></div>`;
+  },
+  autoSpeech(enabled){
+    Store.set("autoread",enabled);$("#chkAuto").checked=enabled;
+    if(enabled)this.playCurrent();else TTS.cancel();
+  },
+  playCurrent(){if(this.view==="quiz")this.reread();else this.readEcf();},
+  toggleSpeech(){if(TTS.speaking)TTS.cancel();else this.playCurrent();},
   reread(){
     TTS.unlock();
     this.readItem(this.quiz.list[this.quiz.i]);
@@ -549,6 +585,7 @@ const App = {
     const fb=$("#fb");
     fb.className="feedback show "+(ok?"ok":"no");
     fb.innerHTML=ok?`<b>Bonne réponse.</b>`:`<b>Raté&nbsp;: la bonne réponse est ${correct}.</b>${typo(shown.choices[correct])}`;
+    fb.insertAdjacentHTML("beforeend",Reperes.quizMedia(item.q.id));
     const nb=$("#nextBtn");
     nb.style.display="inline-flex";
     nb.innerHTML=(Q.i+1>=Q.list.length)?`Voir le résultat${ic("i-arrow")}`:`Question suivante${ic("i-arrow")}`;
@@ -604,24 +641,34 @@ const App = {
 
   /* ---------- ECF : 100 questions de l'examinateur ---------- */
   ecf:{i:0,revealed:false},
-  renderEcfList(){
+  renderEcfList({filter=""}={}){
     const app=$("#app"), D=window.ECF_DATA||[];
     this.setTop(`
       ${this.crumb([{label:"Accueil",go:"App.go('home')"},{label:"Examinateur"}])}
       <h1 class="ptitle"><small>ORAL DU JOUR J</small>Les 100 questions de l'examinateur</h1>
       <div class="row-btns">
-        <button class="btn btn-main" onclick="App.openEcf(0)">${ic("i-play")}Commencer à la fiche 1</button>
-        <button class="btn btn-dark" onclick="App.openEcf(Math.floor(Math.random()*${D.length||1}))">${ic("i-shuffle")}Au hasard</button>
+        <button class="btn btn-main" onclick="App.openEcf(App.filtered[0])">${ic("i-play")}Commencer la série</button>
+        <button class="btn btn-dark" onclick="App.openEcf(App.filtered[Math.floor(Math.random()*App.filtered.length)])">${ic("i-shuffle")}Au hasard</button>
       </div>`);
+    this.filtered=[];this.filter=filter;
     const rows=D.map((f,idx)=>{
-      const first=(f.pairs[0]&&f.pairs[0].q)||("Fiche "+f.n);
+      const rep=Reperes.byId.get(f.n);
+      const matches=filter==="video"?!!rep.photo:!filter||filter===rep.zone;
+      if(!matches)return "";
+      this.filtered.push(idx);
+      const first=f.pairs.find(p=>p.kind==="demo")?.q||(f.pairs[0]&&f.pairs[0].q)||("Fiche "+f.n);
       return `<div class="subrow clickable" role="button" tabindex="0" onclick="App.openEcf(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.openEcf(${idx})}">
         <div class="sid">${String(f.n).padStart(2,'0')}</div>
-        <div class="meta"><b>${typo(first)}</b><span>${f.pairs.length} points · vérification, sécurité, secours</span></div>
+        <div class="meta"><b>${typo(first)}</b><span>${rep.zone}${rep.photo?" · ▶ Vidéo guidée":""} · ${f.pairs.length} points</span></div>
         <span style="color:var(--accent)">${ic("i-arrow")}</span>
       </div>`;
     }).join("");
-    app.innerHTML=`<div class="card" style="padding:4px 0">${rows||'<p style="padding:16px">Données indisponibles.</p>'}</div>`;
+    const zones=[...new Set([...Reperes.byId.values()].map(r=>r.zone))].sort();
+    app.innerHTML=`<label class="filter">Réviser par zone
+      <select onchange="App.go('ecfList',{filter:this.value})"><option value="">Toutes les fiches</option>
+      <option value="video" ${filter==="video"?"selected":""}>Avec vidéo</option>
+      ${zones.map(z=>`<option ${filter===z?"selected":""}>${z}</option>`).join("")}</select></label>
+      <div class="card" style="padding:4px 0">${rows||'<p style="padding:16px">Données indisponibles.</p>'}</div>`;
   },
   openEcf(i){this.ecf={i:i,revealed:false};this.go("ecfCard");},
   fmtAnswer(a){
@@ -632,17 +679,18 @@ const App = {
     const app=$("#app"), D=window.ECF_DATA||[], i=this.ecf.i, f=D[i];
     if(!f){this.go("ecfList");return;}
     this.setTop(`
-      ${this.crumb([{label:"Accueil",go:"App.go('home')"},{label:"Examinateur",go:"App.go('ecfList')"},{label:"Fiche "+f.n}])}
+      ${this.crumb([{label:"Accueil",go:"App.go('home')"},{label:"Examinateur",go:"App.go('ecfList',{filter:App.filter})"},{label:"Fiche "+f.n}])}
       <div class="qcount"><b>Fiche ${f.n}</b><span>sur ${D.length}</span></div>
       <div class="qbar"><i style="width:${Math.round((i+1)/D.length*100)}%"></i></div>`);
+    const pos=this.filtered?.indexOf(i)??i;
     let blocks="";
     f.pairs.forEach((p,bi)=>{
       const demo=p.kind==="demo";
       const label=demo?`${ic("i-hand","sm")}À montrer dans le véhicule`:`${ic("i-help","sm")}Question`;
       const disp=this.ecf.revealed?"block":"none";
-      let ans="";
-      if(p.a) ans=`<div class="ecf-ans" id="ans${bi}" style="display:${disp}">${App.fmtAnswer(p.a)}</div>`;
-      else if(demo) ans=`<div class="ecf-ans demo-note" id="ans${bi}" style="display:${disp}">Geste à effectuer dans le véhicule (rien à dire à l'examinateur).</div>`;
+      const showGuide=demo||(bi===0&&!f.pairs.some(pair=>pair.kind==="demo"));
+      const answer=p.a?App.fmtAnswer(p.a):"Montre le geste dans le véhicule.";
+      const ans=`<div class="ecf-ans" id="ans${bi}" style="display:${disp}">${answer}${showGuide?Reperes.guide(f.n):""}</div>`;
       blocks+=`<div class="ecf-block">
         <div class="ecf-label ${demo?"demo":""}">${label}</div>
         <div class="ecf-q">${typo(p.q)}</div>
@@ -652,22 +700,42 @@ const App = {
     });
     app.innerHTML=`
       <div class="card" style="padding:4px 16px 16px">
-        <div class="qtags" style="margin:12px 0 0"><button class="listen" style="margin-left:0" onclick="App.readEcf()">${ic("i-speaker","sm")}Écouter la fiche</button></div>
+        <div class="qtags" style="margin:12px 0 0">${this.audioBar()}</div>
         ${blocks}
         <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="App.revealAllEcf()">${ic("i-eye","sm")}Tout révéler</button>
       </div>
       <div class="ecf-nav" style="margin-top:14px">
-        <button class="btn btn-ghost" ${i<=0?"disabled":""} onclick="App.ecfNav(-1)">${ic("i-back","sm")}Précédente</button>
-        <button class="btn btn-primary" ${i>=D.length-1?"disabled":""} onclick="App.ecfNav(1)">Suivante${ic("i-arrow","sm")}</button>
+        <button class="btn btn-ghost" ${pos<=0?"disabled":""} onclick="App.ecfNav(-1)">${ic("i-back","sm")}Précédente</button>
+        <button class="btn btn-primary" ${pos>=(this.filtered||D).length-1?"disabled":""} onclick="App.ecfNav(1)">Suivante${ic("i-arrow","sm")}</button>
       </div>`;
     if(Store.get("autoread",true)){
       const chunks=[]; f.pairs.forEach(p=>{if(p.q)chunks.push(p.q);}); TTS.speakChunks(chunks);
     }
   },
-  revealEcf(bi){const e=$("#ans"+bi);if(e){e.style.display="block";const p=(window.ECF_DATA[this.ecf.i].pairs[bi]);if(p&&p.a){TTS.unlock();TTS.speak(p.a);}}},
+  revealEcf(bi){
+    const e=$("#ans"+bi);if(!e)return;
+    e.style.display="block";
+    const p=window.ECF_DATA[this.ecf.i].pairs[bi];
+    const hint=e.querySelector(".guide p")?.textContent;
+    TTS.cancel();
+    if(Store.get("autoread",true))TTS.speakChunks([p.a,hint].filter(Boolean));
+  },
   revealAllEcf(){this.ecf.revealed=true;document.querySelectorAll(".ecf-ans").forEach(e=>e.style.display="block");},
-  readEcf(){TTS.unlock();const f=window.ECF_DATA[this.ecf.i];const c=[];f.pairs.forEach(p=>{if(p.q)c.push(p.q);if(p.a&&this.ecf.revealed)c.push(p.a);});TTS.speakChunks(c);},
-  ecfNav(d){const D=window.ECF_DATA||[];let n=this.ecf.i+d;if(n<0)n=0;if(n>=D.length)n=D.length-1;this.ecf={i:n,revealed:false};this.go("ecfCard");},
+  readEcf(){
+    TTS.unlock();
+    const f=window.ECF_DATA[this.ecf.i],chunks=[];
+    f.pairs.forEach((p,i)=>{
+      if(p.q)chunks.push(p.q);
+      const answer=$("#ans"+i);
+      if(answer.style.display==="block"){
+        if(p.a)chunks.push(p.a);
+        const hint=answer.querySelector(".guide p")?.textContent;
+        if(hint)chunks.push(hint);
+      }
+    });
+    TTS.speakChunks(chunks);
+  },
+  ecfNav(d){const D=window.ECF_DATA||[];const order=this.filtered||D.map((_,i)=>i);const n=order[order.indexOf(this.ecf.i)+d];if(n==null)return;this.ecf={i:n,revealed:false};this.go("ecfCard");},
 
   /* ---------- PROGRESSION ---------- */
   renderStats(){
@@ -777,7 +845,7 @@ const App = {
   },
 
   /* ---------- Réglages ---------- */
-  openSettings(){$("#modalBg").classList.add("show");this.fillVoices();},
+  openSettings(){$("#chkAuto").checked=Store.get("autoread",true);$("#modalBg").classList.add("show");this.fillVoices();},
   closeSettings(){$("#modalBg").classList.remove("show");},
   fillVoices(){
     const sel=$("#selVoice"); if(!sel)return; sel.innerHTML="";
@@ -831,7 +899,7 @@ const App = {
     auto.checked=Store.get("autoread",true);
     natural.checked=Store.get("naturalPauses",true);
     r.oninput=()=>{rv.textContent=(+r.value).toFixed(2).replace(/0$/,"")+"×";TTS.rate=+r.value;Store.set("rate",+r.value);};
-    auto.onchange=()=>Store.set("autoread",auto.checked);
+    auto.onchange=()=>{Store.set("autoread",auto.checked);const box=$(".audioBar input");if(box)box.checked=auto.checked;if(!auto.checked)TTS.cancel();};
     natural.onchange=()=>{TTS.naturalPauses=natural.checked;Store.set("naturalPauses",natural.checked);};
     sel.onchange=()=>{
       const value=sel.value;
@@ -859,6 +927,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){App.closeSettings();e.preventDefault();}
     return;
   }
+  if(e.target?.matches?.("input,select,video,summary")||((e.key==="Enter"||e.key===" ")&&e.target?.matches?.("button")))return;
   if(e.ctrlKey||e.metaKey||e.altKey)return; // laisse passer Ctrl+R, Ctrl+C…
   if(App.view==="quiz"){
     const Q=App.quiz, k=e.key.toUpperCase(), shown=Q.list[Q.i].shown;
@@ -877,7 +946,7 @@ document.addEventListener("keydown",e=>{
   }
 });
 
-/* Unlock speech on first user gesture (required by iOS Safari) */
+/* Actualiser les voix dès la première interaction. */
 window.addEventListener("pointerdown",()=>TTS.unlock(),{once:true});
 window.addEventListener("touchend",()=>TTS.unlock(),{once:true});
 window.addEventListener("beforeunload",()=>TTS.cancel());

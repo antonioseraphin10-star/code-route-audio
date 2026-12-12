@@ -21,7 +21,7 @@ function fakeElement() {
 // Hasard reproductible : un test qui passe ou échoue par chance ne prouve rien.
 const SEEDED_RANDOM = "Math.random = (() => { let s = 20261108; return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); })();";
 
-function loadApp({ storage, storageThrowsOnAccess = false }) {
+function loadApp({ storage, speech, storageThrowsOnAccess = false }) {
   const elements = new Map();
   const keyListeners = [];
   const document = {
@@ -42,6 +42,7 @@ function loadApp({ storage, storageThrowsOnAccess = false }) {
     setTimeout: (fn) => { fn(); return 0; },
     clearTimeout() {},
     confirm: () => true,
+    ...speech,
     console,
     Intl,
   };
@@ -57,14 +58,14 @@ function loadApp({ storage, storageThrowsOnAccess = false }) {
   context.scrollTo = () => {};
   vm.createContext(context);
   vm.runInContext(SEEDED_RANDOM, context);
-  for (const file of ["data.js", "visuals.js", "images.js", "ecf_data.js", "tts.js", "app.js"]) {
+  for (const file of ["data.js", "visuals.js", "images.js", "ecf_data.js", "tts.js", "reperes.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
   }
   vm.runInContext("globalThis.__App = App; globalThis.__Store = Store; globalThis.__TTS = TTS; globalThis.__typo = typo; globalThis.__sentenceCase = sentenceCase;", context);
   const spoken = [];
-  context.__TTS.speakChunks = (chunks) => { spoken.push(chunks); };
+  if(!speech)context.__TTS.speakChunks = (chunks) => { spoken.push(chunks); };
   const press = (key) => keyListeners.forEach((fn) => fn({ key, ctrlKey: false, metaKey: false, altKey: false, preventDefault() {} }));
-  return { App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
+  return { tts:context.__TTS, App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
 }
 
 function memoryStorage() {
@@ -194,6 +195,54 @@ for (const [label, options] of [["méthodes en erreur", { storage: blocked }], [
   } catch (error) {
     failures.push(`Stockage bloqué (${label}) : l'app plante — ${error.message}`);
   }
+}
+
+// Lecture réelle du moteur avec une horloge et des voix contrôlées.
+{
+  const calls=[], timers=new Map();
+  let voices=[], id=0;
+  const synth={getVoices:()=>voices,cancel(){},speak(u){calls.push(u)}};
+  const {tts}=loadApp({storage:blocked,speech:{
+    speechSynthesis:synth,
+    SpeechSynthesisUtterance:class {constructor(text){this.text=text}},
+    setTimeout(fn,delay){timers.set(++id,{fn,delay});return id},
+    clearTimeout(key){timers.delete(key)}
+  }});
+  const local={voiceURI:"fr-local",name:"Julie",localService:true,lang:"fr-FR"};
+  const remote={voiceURI:"fr-remote",name:"Neural",localService:false,lang:"fr-FR"};
+  tts.speak("Un essai.");
+  assert(calls[0]?.lang==="fr-FR","Le premier essai utilise le français sans attendre la liste");
+  calls[0].onerror();
+  voices=[local];synth.onvoiceschanged();
+  assert(calls[1]?.voice===local,"Reprise après chargement tardif des voix");
+  tts.cancel();calls[1].onend();
+  assert(!tts.speaking&&calls.length===2,"Un ancien rappel ne relance pas la lecture");
+  voices=[remote];tts.mode="offline";synth.onvoiceschanged();tts.speak("Local.");
+  assert(calls.length===2,"Le mode local attend une voix locale");
+  voices.push(local);synth.onvoiceschanged();
+  assert(calls[2]?.voice===local,"Lecture locale dès disponibilité");
+  tts.mode="natural";synth.onvoiceschanged();tts.speak("Réseau.");
+  calls[3].onerror();
+  [...timers.values()].find(t=>t.delay===80)?.fn();
+  assert(calls[3].voice===remote&&calls[4]?.voice===local&&calls[4].text===calls[3].text,"Repli local sans sauter la phrase");
+  tts.cancel();
+}
+{
+  App.go("ecfList");
+  const files=new Set();
+  for(let i=0;i<100;i++){
+    App.openEcf(i);
+    const page=html("#app");
+    assert(page.includes('class="guide"'),"Repère absent sur la fiche "+(i+1));
+    for(const [,file] of page.matchAll(/(?:poster|src)="(media\/[^"]+)"/g)){
+      assert(fs.existsSync(file),"Média absent "+file);files.add(file);
+    }
+  }
+  assert(files.size===16,"Huit photos et huit vidéos attendues");
+  App.go("ecfList",{filter:"video"});
+  assert(App.filtered.length===22,"Filtre vidéo incomplet");
+  App.openEcf(App.filtered[0]);App.ecfNav(1);
+  assert(App.ecf.i===App.filtered[1],"Navigation hors filtre");
 }
 
 if (failures.length) {

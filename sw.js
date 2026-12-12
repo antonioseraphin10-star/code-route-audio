@@ -1,6 +1,6 @@
 /* Service Worker — Code de la Route Révision Audio
    Stratégie : app-shell en cache (offline), réseau d'abord pour la navigation. */
-const CACHE = "cdlr-v13";
+const CACHE = "cdlr-v14";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,23 @@ const ASSETS = [
   "./images.js",
   "./ecf_data.js",
   "./tts.js",
+  "./reperes.js",
+  "./media/Car_battery.jpg",
+  "./media/Car_battery.mp4",
+  "./media/Car_windscreen_washer.jpg",
+  "./media/Car_windscreen_washer.mp4",
+  "./media/Checking_the_oil_level_in_a_car_engine.jpg",
+  "./media/Checking_the_oil_level_in_a_car_engine.mp4",
+  "./media/Hazard_warning_flasher_button.jpg",
+  "./media/Hazard_warning_flasher_button.mp4",
+  "./media/Rear-view_mirror.jpg",
+  "./media/Rear-view_mirror.mp4",
+  "./media/Renault_Clio_Phase_2_interior.jpg",
+  "./media/Renault_Clio_Phase_2_interior.mp4",
+  "./media/Tire_code.jpg",
+  "./media/Tire_code.mp4",
+  "./media/Treadwear_indicators.jpg",
+  "./media/Treadwear_indicators.mp4",
   "./app.js",
   "./manifest.json",
   "./icon-192.png",
@@ -47,7 +64,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => /^cdlr-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -56,6 +73,10 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   if (!sameOrigin(req)) return;
+  if (req.headers.has("Range") && new URL(req.url).pathname.endsWith(".mp4")) {
+    e.respondWith(videoRange(req));
+    return;
+  }
   // Pages : réseau d'abord (pour récupérer les mises à jour), repli cache hors-ligne.
   // L'app n'a qu'une page : on la range toujours sous ./index.html, pour que des
   // adresses avec paramètres (?utm=…) ne remplissent pas le cache.
@@ -78,3 +99,23 @@ self.addEventListener("fetch", e => {
     }).catch(() => Response.error()))
   );
 });
+
+// Safari demande souvent les vidéos par tranches, même hors connexion.
+async function videoRange(req) {
+  const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("Range"));
+  const cached = await caches.match(req.url);
+  if (!cached || !match) return fetch(req);
+  const blob = await cached.blob();
+  const start = Number(match[1]);
+  const end = match[2] ? Math.min(Number(match[2]), blob.size - 1) : blob.size - 1;
+  if (start > end) return new Response(null, {status:416, headers:{"Content-Range":"bytes */"+blob.size}});
+  return new Response(blob.slice(start,end+1), {
+    status:206,
+    headers:{
+      "Content-Type":"video/mp4",
+      "Content-Length":String(end-start+1),
+      "Content-Range":`bytes ${start}-${end}/${blob.size}`,
+      "Accept-Ranges":"bytes"
+    }
+  });
+}

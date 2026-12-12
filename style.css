@@ -294,3 +294,36 @@ kbd{background:var(--paper);border:1px solid var(--line);color:var(--ink);border
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Commandes audio et repères de l’oral */
+.examShot{width:clamp(74px,18vw,134px);aspect-ratio:1.32;object-fit:cover;border-radius:12px}
+.audioBar,.filter,.real figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.audioBar{flex:1 1 270px;background:#edf3fc;border-radius:14px;padding:6px 12px 6px 6px;color:#183866}
+.audioBar .listen{margin:0;justify-content:center;min-height:42px;min-width:110px;border:0;background:#194987;color:white;border-radius:10px}
+.audioBar .listen[aria-pressed=true]{background:#153359;box-shadow:inset 0 -3px #ffce44}
+.audioBar label,.filter{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px;font-weight:650}
+.audioBar input{width:19px;height:19px;accent-color:var(--accent)}
+.filter{margin:0 0 14px}
+.filter select{font:inherit;background:white;color:var(--accent-ink);padding:11px;border:1px solid #bacbe3;border-radius:10px;max-width:100%}
+.guide,.real{margin:12px 0 0;background:white;color:#193352;border-radius:14px;overflow:hidden;text-align:left}
+.guide{display:flex;align-items:center;padding:14px;gap:16px;border:1px solid #d5e0ee}
+.guide p{margin:4px 0;font-weight:500;line-height:1.45}
+.guide small,.real details{color:#53647b;font-size:12px}
+.carMap{width:42%;max-width:300px;flex:none}
+.real video{width:100%;display:block;max-height:430px;aspect-ratio:9/7;background:#101c32}
+.real figcaption{font-size:14px;padding:12px 14px 5px}
+.real figcaption span{color:var(--accent);font-size:13px;font-weight:600}
+.real details{padding:4px 14px 12px}
+.real summary{cursor:pointer}
+.qcard .qtext{font-size:clamp(18px,2.4vw,23px);line-height:1.4}
+.qcard .choice{align-items:center;min-height:58px}
+.qcard .choice:focus-visible,.listen:focus-visible{outline:3px solid #3273ca;outline-offset:3px}
+@media(max-width:600px){
+ .guide{flex-direction:column;align-items:stretch;gap:9px}
+ .carMap{width:95%;align-self:center}
+ .qcard{padding:12px}
+ .qvisual{max-width:360px}
+ .exam{gap:10px;padding:12px}
+ .audioBar label{font-size:13px}
+}
+.guide .symbol{float:right;width:60px;height:60px;margin:0 0 6px 10px;padding:7px;background:#152b46;color:#ffdc76;border-radius:12px}
