@@ -792,19 +792,21 @@ const App = {
     this.filtered=[];this.filter=filter;
     const rows=D.map((f,idx)=>{
       const rep=Reperes.byId.get(f.n);
-      const matches=filter==="video"?!!rep.photo:!filter||filter===rep.zone;
+      const kind=Reperes.kind(rep.photo);
+      const matches=filter==="video"?kind==="video":filter==="photo"?!!kind:!filter||filter===rep.zone;
       if(!matches)return "";
       this.filtered.push(idx);
       const first=f.pairs.find(p=>p.kind==="demo")?.q||(f.pairs[0]&&f.pairs[0].q)||("Fiche "+f.n);
       return `<div class="subrow clickable" role="button" tabindex="0" onclick="App.openEcf(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.openEcf(${idx})}">
         <div class="sid">${String(f.n).padStart(2,'0')}</div>
-        <div class="meta"><b>${typo(first)}</b><span>${rep.zone}${rep.photo?" · ▶ Vidéo guidée":""} · ${f.pairs.length} points</span></div>
+        <div class="meta"><b>${typo(first)}</b><span>${rep.zone}${kind==="video"?" · ▶ Vidéo guidée":kind?" · Photo réelle":""} · ${f.pairs.length} points</span></div>
         <span style="color:var(--accent)">${ic("i-arrow")}</span>
       </div>`;
     }).join("");
     const zones=[...new Set([...Reperes.byId.values()].map(r=>r.zone))].sort();
     app.innerHTML=`<label class="filter">Réviser par zone
       <select onchange="App.go('ecfList',{filter:this.value})"><option value="">Toutes les fiches</option>
+      <option value="photo" ${filter==="photo"?"selected":""}>Avec photo ou vidéo</option>
       <option value="video" ${filter==="video"?"selected":""}>Avec vidéo</option>
       ${zones.map(z=>`<option ${filter===z?"selected":""}>${z}</option>`).join("")}</select></label>
       <div class="card" style="padding:4px 0">${rows||'<p style="padding:16px">Données indisponibles.</p>'}</div>`;

@@ -311,6 +311,9 @@ kbd{background:var(--paper);border:1px solid var(--line);color:var(--ink);border
 .guide small,.real details{color:#53647b;font-size:12px}
 .carMap{width:42%;max-width:300px;flex:none}
 .real video{width:100%;display:block;max-height:430px;aspect-ratio:9/7;background:#101c32}
+.real img{width:100%;display:block;max-height:430px;object-fit:contain;background:#101c32}
+.real .credit{color:#53647b;font-size:12px;margin:0;padding:2px 14px 12px}
+.real .credit a{color:inherit}
 .real figcaption{font-size:14px;padding:12px 14px 5px}
 .real figcaption span{color:var(--accent);font-size:13px;font-weight:600}
 .real details{padding:4px 14px 12px}

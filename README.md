@@ -77,7 +77,31 @@ Support pédagogique indépendant de révision. Vérifier les règles à jour su
 
 ## Révisions visuelles et audio
 
-Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec vidéo**. Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
+Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec photo ou vidéo** (ou **Avec vidéo**). Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
+
+36 autres fiches montrent une **photo réelle** (19 photos, sans vidéo) avec son crédit affiché juste dessous. Toutes viennent de Wikimedia Commons, sous licence libre, réduites à 960 px :
+
+| Fiches | Élément | Fichier | Auteur | Licence | Source |
+|---|---|---|---|---|---|
+| 2 et 50 | Remplissage du lave-glace | `media/Washer_fluid_filling.jpg` | Hamedog | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Man_pouring_windshield_washer_fluid.jpg) |
+| 8 et 70 | Liquide de frein | `media/Brake_fluid_reservoir.jpg` | Frettie | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Brake_fluid_reservoir_in_%C5%A0koda_Fabia_I.jpg) |
+| 12 et 72 | Liquide de refroidissement | `media/Coolant_expansion_tank.jpg` | StefanNWiki | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Motorraum_VW_Caddy_(2K)_EcoFuel.jpg) |
+| 36 | Remplissage de l’huile moteur | `media/Oil_filler_cap.jpg` | Frettie | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Cover_of_refill_oil_tank_in_1,2_HTP_engine_in_%C5%A0koda_Fabia_I.jpg) |
+| 56 et 96 | Ampoule avant | `media/Headlight_bulb.jpg` | Marek Ślusarczyk (Tupungato) | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:045_Replacing_car_headlight_bulb_-_HIR2_type_12V_halogen_lightbulb_for_Toyota_Auris.jpg) |
+| 34 | Trappe et bouchon de carburant | `media/Fuel_filler_cap.jpg` | Mariordo | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2012_Camry_fuel_filler_cap_04_2014_141619.jpg) |
+| 61 | Attaches Isofix | `media/Isofix_anchorpoints.jpg` | Tetris L | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Isofix_anchorpoints.jpg) |
+| 37 et 87 | Désactivation de l’airbag passager | `media/Passenger_airbag_switch.jpg` | Vauxford | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2019_Peugeot_Traveller_Business_BlueHDi_2.0_12V_Outlet_%26_Passenger_Airbag_Switch.jpg) |
+| 54 et 94 | Triangle de présignalisation | `media/Warning_triangle.jpg` | Roulex 45 | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Triangle_de_pr%C3%A9signalisation.JPG) |
+| 7 et 71 | Gilet haute visibilité | `media/Safety_vest.jpg` | Magnus Mertens | CC BY-SA 2.0 DE | [page Commons](https://commons.wikimedia.org/wiki/File:Warnweste_gelb.jpg) |
+| 53 | Constat amiable | `media/Constat_amiable.jpg` | Crickxson | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Constat-amiable-d-accident-automobile.png) |
+| 17 et 77 | Éthylotest | `media/Breath_alcohol_tube.jpg` | Capaccio | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Blaaspijpje.JPG) |
+| 1 et 65 ; 43 et 91 | Hauteur des feux ; brouillard arrière | `media/Headlight_switch.jpg` | Shixart1985 | CC BY 2.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Close-up_on_the_headlight_switch_control_buttons.jpg) |
+| 46 et 90 | Troisième feu stop | `media/Third_brake_light.jpg` | Pava | CC BY-SA 3.0 IT | [page Commons](https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_FIAT_Panda_2011_-_third_brake_light_and_rear_window_01.jpg) |
+| 14 et 74 | Répétiteur de clignotant | `media/Side_turn_signal.jpg` | Frettie | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Turning_lights_on_side_of_%C5%A0koda_Fabia_I.jpg) |
+| 33 | Régulateur de vitesse | `media/Cruise_control_stalk.jpg` | Santeri Viinamäki | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Cruise_control_Citroen_Xsara.jpg) |
+| 16 | Feu de brouillard arrière | `media/Rear_fog_light.jpg` | Frettie | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Rear_fog_light_of_Ford_Focus_Mk_I.jpg) |
+| 52 et 92 | Feux diurnes | `media/Daytime_running_lights.jpg` | Thermos | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:LED_DaytimeRunningLights.jpg) |
+| 5 et 69 ; 59 et 97 | Essuie-glaces avant et arrière | `media/Wiper_stalk.jpg` | Bindydad123 | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2020_Toyota_Yaris_1.5_G_85.jpg) |
 
 **Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les images et vidéos sont enregistrées au premier chargement. Les MP3 nécessitent une connexion à la première écoute puis sont mis en cache, selon le navigateur et l’espace disponible.
 

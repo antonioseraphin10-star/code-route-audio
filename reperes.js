@@ -11,7 +11,42 @@ window.Reperes=(()=>{
     tire:["Tire_code","Schumi4ever","SA","Inscriptions sur le flanc du pneu"]
   };
   const licenses={SA:["CC BY-SA 4.0","by-sa/4.0"],BY:["CC BY 2.0","by/2.0"],CC0:["CC0","zero/1.0"],DP:["Domaine public"]};
+  // Photos réelles sans vidéo, toutes issues de Wikimedia Commons (licences libres).
+  // [fichier dans media/, auteur, licence, adresse de la licence, page source sur Commons, légende]
+  const CC="https://creativecommons.org/licenses/", WC="https://commons.wikimedia.org/wiki/File:";
+  const stills={
+    washer:["Washer_fluid_filling","Hamedog (Wikipédia en anglais)","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Man_pouring_windshield_washer_fluid.jpg","Le lave-glace se verse dans ce bocal, capot ouvert"],
+    brake:["Brake_fluid_reservoir","Frettie","CC BY 3.0",CC+"by/3.0/",WC+"Brake_fluid_reservoir_in_%C5%A0koda_Fabia_I.jpg","Réservoir de liquide de frein : le niveau doit rester entre MIN et MAX"],
+    coolant:["Coolant_expansion_tank","StefanNWiki","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"Motorraum_VW_Caddy_(2K)_EcoFuel.jpg","Vase d’expansion : réservoir blanc à gros bouchon bleu, en haut à gauche. Le bouchon bleu clair en dessous est celui du lave-glace"],
+    oilcap:["Oil_filler_cap","Frettie","CC BY 3.0",CC+"by/3.0/",WC+"Cover_of_refill_oil_tank_in_1,2_HTP_engine_in_%C5%A0koda_Fabia_I.jpg","Bouchon de remplissage d’huile, marqué d’une burette"],
+    bulbfront:["Headlight_bulb","Marek Ślusarczyk (Tupungato)","CC BY 3.0",CC+"by/3.0/",WC+"045_Replacing_car_headlight_bulb_-_HIR2_type_12V_halogen_lightbulb_for_Toyota_Auris.jpg","Ampoule de phare retirée par l’arrière du bloc optique, capot ouvert"],
+    fuel:["Fuel_filler_cap","Mariordo (Mario Roberto Durán Ortiz)","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"2012_Camry_fuel_filler_cap_04_2014_141619.jpg","Bouchon du réservoir, derrière la trappe à carburant ouverte"],
+    isofix:["Isofix_anchorpoints","Tetris L","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Isofix_anchorpoints.jpg","Les deux anneaux Isofix (encadrés), entre l’assise et le dossier"],
+    airbag:["Passenger_airbag_switch","Vauxford","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"2019_Peugeot_Traveller_Business_BlueHDi_2.0_12V_Outlet_%26_Passenger_Airbag_Switch.jpg","Commande à clé de l’airbag passager (ON / OFF), côté passager"],
+    triangle:["Warning_triangle","Roulex 45","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Triangle_de_pr%C3%A9signalisation.JPG","Triangle de présignalisation déplié au bord de la route"],
+    vest:["Safety_vest","Magnus Mertens","CC BY-SA 2.0 DE",CC+"by-sa/2.0/de/",WC+"Warnweste_gelb.jpg","Gilet haute visibilité à bandes réfléchissantes"],
+    constat:["Constat_amiable","Crickxson","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"Constat-amiable-d-accident-automobile.png","Formulaire de constat amiable d’accident automobile"],
+    ethylo:["Breath_alcohol_tube","Capaccio","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Blaaspijpje.JPG","Éthylotest chimique : tube à cristaux jaunes"],
+    leveling:["Headlight_switch","Shixart1985","CC BY 2.0",CC+"by/2.0/",WC+"Close-up_on_the_headlight_switch_control_buttons.jpg","Molette de hauteur des feux : la roulette de droite, sous le symbole du phare"],
+    fogswitch:["Headlight_switch","Shixart1985","CC BY 2.0",CC+"by/2.0/",WC+"Close-up_on_the_headlight_switch_control_buttons.jpg","Symboles des feux de brouillard, à gauche de la commande des feux"],
+    thirdbrake:["Third_brake_light","Pava","CC BY-SA 3.0 IT",CC+"by-sa/3.0/it/",WC+"%22_12_-_ITALY_-_FIAT_Panda_2011_-_third_brake_light_and_rear_window_01.jpg","Troisième feu stop allumé, en haut de la lunette arrière"],
+    repeater:["Side_turn_signal","Frettie","CC BY 3.0",CC+"by/3.0/",WC+"Turning_lights_on_side_of_%C5%A0koda_Fabia_I.jpg","Répétiteur latéral de clignotant, sur le côté de la voiture"],
+    cruise:["Cruise_control_stalk","Santeri Viinamäki","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"Cruise_control_Citroen_Xsara.jpg","Commande du régulateur de vitesse, marquée CRUISE"],
+    rearfog:["Rear_fog_light","Frettie","CC BY 3.0",CC+"by/3.0/",WC+"Rear_fog_light_of_Ford_Focus_Mk_I.jpg","Feu de brouillard arrière, dans le pare-chocs (éteint ici)"],
+    drl:["Daytime_running_lights","Thermos","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"LED_DaytimeRunningLights.jpg","Feux diurnes à LED allumés dans le phare avant"],
+    wipers:["Wiper_stalk","Bindydad123","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"2020_Toyota_Yaris_1.5_G_85.jpg","Manette des essuie-glaces : chaque cran augmente la vitesse"],
+    rearwiper:["Wiper_stalk","Bindydad123","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"2020_Toyota_Yaris_1.5_G_85.jpg","La bague au bout de la manette, marquée d’une vitre arrière, commande l’essuie-glace arrière"]
+  };
+  function still(key){
+    const [file,author,license,licenseUrl,page,alt]=stills[key];
+    return `<figure class="real still">
+      <img src="media/${file}.jpg" alt="${alt}" loading="lazy" decoding="async">
+      <figcaption><strong>${alt}</strong><span>Photo réelle</span></figcaption>
+      <p class="credit">Photo : <a href="${page}" target="_blank" rel="noopener">${author}</a> · <a href="${licenseUrl}" target="_blank" rel="noopener">${license}</a> · Wikimedia Commons</p>
+    </figure>`;
+  }
   function media(key){
+    if(stills[key])return still(key);
     const [file,author,lic,alt]=photos[key], [name,path]=licenses[lic];
     const url=lic==="CC0"?"publicdomain":"licenses";
     const rights=path?`<a href="https://creativecommons.org/${url}/${path}/" target="_blank" rel="noopener">${name}</a>`:name;
@@ -22,23 +57,23 @@ window.Reperes=(()=>{
     </figure>`;
   }
   const groups=[
-    ["Poste de conduite","1 65","Cherche la molette avec un phare et des chiffres, souvent à gauche du volant."],
-    ["Sous le capot","2 50","Cherche le bouchon avec un pare-brise et des jets. Les gicleurs se trouvent à l’extérieur du réservoir."],
+    ["Poste de conduite","1 65","Cherche la molette avec un phare et des chiffres, souvent à gauche du volant.","leveling"],
+    ["Sous le capot","2 50","Cherche le bouchon avec un pare-brise et des jets. Les gicleurs se trouvent à l’extérieur du réservoir.","washer"],
     ["Habitacle","3 67","Regarde sous le miroir. Sur certains modèles, le passage en mode nuit est automatique.","mirror"],
     ["Roues","4 68","Observe la partie entre la jante et la bande de roulement. Repère toute coupure ou bosse.","tire"],
-    ["Poste de conduite","5 69","Repère la commande des essuie-glaces et ses positions de vitesse."],
+    ["Poste de conduite","5 69","Repère la commande des essuie-glaces et ses positions de vitesse.","wipers"],
     ["Avant et arrière","6","Compare les deux plaques et vérifie que tous les caractères sont lisibles."],
-    ["Habitacle","7 71","Repère le gilet à bandes réfléchissantes à portée de main."],
-    ["Sous le capot","8 70","Repère les graduations du réservoir de liquide de frein sans ouvrir le bouchon."],
+    ["Habitacle","7 71","Repère le gilet à bandes réfléchissantes à portée de main.","vest"],
+    ["Sous le capot","8 70","Repère les graduations du réservoir de liquide de frein sans ouvrir le bouchon.","brake"],
     ["Documents","9 41","Repère le certificat d’immatriculation parmi les documents du véhicule."],
     ["Vitrages","10","Regarde les lames en caoutchouc au contact de la vitre."],
     ["Tableau de bord","11","Cherche la petite pompe à carburant et la jauge associée.","dash"],
-    ["Sous le capot","12 72","Repère le vase d’expansion et ses graduations. Ne l’ouvre jamais à chaud."],
+    ["Sous le capot","12 72","Repère le vase d’expansion et ses graduations. Ne l’ouvre jamais à chaud.","coolant"],
     ["Console centrale","13 73","Le rectangle avec des flèches ondulées représente la lunette arrière. Le symbole du pare-brise est courbé."],
-    ["Avant et arrière","14 74","Repère les clignotants du côté du trottoir, y compris le répétiteur latéral."],
+    ["Avant et arrière","14 74","Repère les clignotants du côté du trottoir, y compris le répétiteur latéral.","repeater"],
     ["Tableau de bord","15 75","Cherche la burette avec une goutte. Ce voyant concerne la pression d’huile."],
-    ["Arrière","16","Observe le ou les feux rouges de brouillard à l’arrière."],
-    ["Habitacle","17 77","Identifie l’éthylotest parmi les équipements du véhicule."],
+    ["Arrière","16","Observe le ou les feux rouges de brouillard à l’arrière.","rearfog"],
+    ["Habitacle","17 77","Identifie l’éthylotest parmi les équipements du véhicule.","ethylo"],
     ["Avant et arrière","18 76","Observe les clignotants des deux côtés du véhicule.","light"],
     ["Poste de conduite","19","Cherche le levier de verrouillage sous la colonne de direction.","dash"],
     ["Avant","20 78","Repère les projecteurs avant. Le voyant des feux de route est bleu."],
@@ -54,32 +89,32 @@ window.Reperes=(()=>{
     ["Avant et arrière","30","Repère les feux de position aux deux extrémités du véhicule."],
     ["Console centrale","31 85","Repère le bouton marqué d’un double triangle.","light"],
     ["Roues","32 84","Sur le flanc, cherche un symbole ou la mention TWI. Il indique où trouver le relief dans la rainure montré ici.","tread"],
-    ["Poste de conduite","33","Cherche le repère du régulateur, souvent marqué CRUISE."],
-    ["Arrière","34","Repère la trappe sur le côté du véhicule, puis le bouchon derrière elle."],
+    ["Poste de conduite","33","Cherche le repère du régulateur, souvent marqué CRUISE.","cruise"],
+    ["Arrière","34","Repère la trappe sur le côté du véhicule, puis le bouchon derrière elle.","fuel"],
     ["Poste de conduite","35","Repère le symbole du klaxon sur le volant, sans appuyer.","dash"],
-    ["Sous le capot","36","Cherche le bouchon portant une burette sur le moteur. La jauge sert à mesurer le niveau."],
-    ["Habitacle","37 87","Regarde côté passager, sur le flanc du tableau de bord ou dans la boîte à gants selon le modèle."],
+    ["Sous le capot","36","Cherche le bouchon portant une burette sur le moteur. La jauge sert à mesurer le niveau.","oilcap"],
+    ["Habitacle","37 87","Regarde côté passager, sur le flanc du tableau de bord ou dans la boîte à gants selon le modèle.","airbag"],
     ["Roues","38 86","Cherche l’étiquette dans l’encadrement de porte ou la trappe à carburant. Lis la ligne correspondant au véhicule chargé."],
     ["Tableau de bord","39 89","Repère la silhouette traversée par une ceinture diagonale."],
     ["Arrière","40","Regarde les petites lampes qui éclairent la plaque arrière."],
     ["Places arrière","42 88","Cherche la commande sur le chant de la portière arrière ouverte."],
-    ["Poste de conduite","43 91","Cherche le symbole orange des feux de brouillard arrière, avec les rayons vers la droite."],
+    ["Poste de conduite","43 91","Cherche le symbole orange des feux de brouillard arrière, avec les rayons vers la droite.","fogswitch"],
     ["Arrière","44","Repère les feux blancs de recul."],
     ["Poste de conduite","45","Repère le bouton à la base d’une tige de l’appui-tête."],
-    ["Arrière","46 90","Pense aussi au troisième feu stop, situé plus haut."],
+    ["Arrière","46 90","Pense aussi au troisième feu stop, situé plus haut.","thirdbrake"],
     ["Tableau de bord","47","Cherche les témoins lumineux sur le combiné d’instruments.","dash"],
     ["Avant","48 64","Repère la commande intérieure puis le verrou sous le bord avant du capot."],
     ["Console centrale","49 93","Repère la silhouette de voiture avec une flèche qui tourne à l’intérieur."],
     ["Poste de conduite","51 95","Repère le phare bleu avec des rayons horizontaux."],
-    ["Avant","52 92","Cherche les feux de jour dans les blocs optiques avant ou le pare-chocs."],
-    ["Documents","53","Repère le formulaire de constat parmi les documents."],
-    ["Coffre","54 94","Regarde sous le plancher du coffre ou dans les rangements latéraux."],
-    ["Avant","56 96","Repère l’arrière du bloc optique sous le capot. L’accès varie selon le modèle."],
+    ["Avant","52 92","Cherche les feux de jour dans les blocs optiques avant ou le pare-chocs.","drl"],
+    ["Documents","53","Repère le formulaire de constat parmi les documents.","constat"],
+    ["Coffre","54 94","Regarde sous le plancher du coffre ou dans les rangements latéraux.","triangle"],
+    ["Avant","56 96","Repère l’arrière du bloc optique sous le capot. L’accès varie selon le modèle.","bulbfront"],
     ["Poste de conduite","57","Cherche la commande du limiteur, souvent marquée LIM."],
     ["Coffre","58 98","Cherche la trappe derrière le feu dans la garniture du coffre."],
-    ["Poste de conduite","59 97","Cherche le dessin rectangulaire de la vitre arrière avec un balai."],
+    ["Poste de conduite","59 97","Cherche le dessin rectangulaire de la vitre arrière avec un balai.","rearwiper"],
     ["Coffre","60 62","Repère la poignée du hayon puis le verrou au seuil du coffre."],
-    ["Places arrière","61","Cherche les deux ancrages entre l’assise et le dossier."],
+    ["Places arrière","61","Cherche les deux ancrages entre l’assise et le dossier.","isofix"],
     ["Tableau de bord","63 99","Repère le symbole en forme de pneu avec un point d’exclamation."],
     ["Avant","66 100","Cherche les buses sur le capot, à la base du pare-brise ou sur les balais.","jet"]
   ];
@@ -127,5 +162,6 @@ window.Reperes=(()=>{
     return `<aside class="guide">${diagram(zone)}<div>${symbol(n)}<b>${zone}</b><p>${hint}</p><small>Emplacement indicatif selon le modèle.</small></div></aside>${photo?media(photo):""}`;
   }
   const quiz={261:"mirror",273:"mirror",285:"mirror",299:"mirror",334:"tread",399:"light",445:"tread",446:"tire",447:"tire",449:"tire",451:"tire"};
-  return {byId,guide,quizMedia:id=>quiz[id]?media(quiz[id]):""};
+  const kind=key=>photos[key]?"video":stills[key]?"photo":"";
+  return {byId,guide,kind,quizMedia:id=>quiz[id]?media(quiz[id]):""};
 })();

@@ -1,6 +1,6 @@
 /* Service Worker — Code de la Route Révision Audio
    Stratégie : app-shell en cache (offline), réseau d'abord pour la navigation. */
-const CACHE = "cdlr-v15";
+const CACHE = "cdlr-v16";
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,6 +27,25 @@ const ASSETS = [
   "./media/Tire_code.mp4",
   "./media/Treadwear_indicators.jpg",
   "./media/Treadwear_indicators.mp4",
+  "./media/Brake_fluid_reservoir.jpg",
+  "./media/Breath_alcohol_tube.jpg",
+  "./media/Constat_amiable.jpg",
+  "./media/Coolant_expansion_tank.jpg",
+  "./media/Cruise_control_stalk.jpg",
+  "./media/Daytime_running_lights.jpg",
+  "./media/Fuel_filler_cap.jpg",
+  "./media/Headlight_bulb.jpg",
+  "./media/Headlight_switch.jpg",
+  "./media/Isofix_anchorpoints.jpg",
+  "./media/Oil_filler_cap.jpg",
+  "./media/Passenger_airbag_switch.jpg",
+  "./media/Rear_fog_light.jpg",
+  "./media/Safety_vest.jpg",
+  "./media/Side_turn_signal.jpg",
+  "./media/Third_brake_light.jpg",
+  "./media/Warning_triangle.jpg",
+  "./media/Washer_fluid_filling.jpg",
+  "./media/Wiper_stalk.jpg",
   "./app.js",
   "./tracks.js",
   "./audio/0000.mp3",
