@@ -79,7 +79,7 @@ Support pédagogique indépendant de révision. Vérifier les règles à jour su
 
 Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec photo ou vidéo** (ou **Avec vidéo**). Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
 
-36 autres fiches montrent une **photo réelle** (19 photos, sans vidéo) avec son crédit affiché juste dessous. Toutes viennent de Wikimedia Commons, sous licence libre, réduites à 960 px :
+60 autres fiches montrent une **photo réelle** (27 photos, sans vidéo) avec son crédit affiché juste dessous. Toutes viennent de Wikimedia Commons, sous licence libre, réduites à 960 px :
 
 | Fiches | Élément | Fichier | Auteur | Licence | Source |
 |---|---|---|---|---|---|
@@ -102,6 +102,14 @@ Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **A
 | 16 | Feu de brouillard arrière | `media/Rear_fog_light.jpg` | Frettie | CC BY 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Rear_fog_light_of_Ford_Focus_Mk_I.jpg) |
 | 52 et 92 | Feux diurnes | `media/Daytime_running_lights.jpg` | Thermos | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:LED_DaytimeRunningLights.jpg) |
 | 5 et 69 ; 59 et 97 | Essuie-glaces avant et arrière | `media/Wiper_stalk.jpg` | Bindydad123 | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2020_Toyota_Yaris_1.5_G_85.jpg) |
+| 6 | Plaque d’immatriculation | `media/Plate_France.jpg` | Aciarium | CC BY 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:DSC05460_BK-604-DX_French_License_Plate,_Rear,_2023-10.jpg) |
+| 10 | Balai d’essuie-glace | `media/Wiper_blade.jpg` | Jacek Rużyczka | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Used_Michelin_8019_windshield_wiper_blade_tip.jpg) |
+| 13 et 73 ; 21 et 79 ; 49 et 93 | Dégivrage arrière ; air vers le pare-brise ; recyclage de l’air | `media/Climate_controls.jpg` | Qurren | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:1st_gen_Honda_Fit_manual_air_conditioner_console.jpg) |
+| 15 et 75 ; 23 ; 27 et 83 ; 39 et 89 ; 63 et 99 | Voyants : huile, batterie, température, ceinture, pneus | `media/Warning_lights.jpg` | Wiki LIC | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Seat_Mii_dashboard.jpg) |
+| 29 | Portière mal fermée | `media/Door_open_display.jpg` | Shixart1985 | CC BY 2.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Dashboard_display_showing_warning_lights_in_a_vehicle_during_nighttime_driving.jpg) |
+| 28 ; 44 | Catadioptres ; feux de recul | `media/Reversing_light.jpg` | Pava | CC BY-SA 3.0 IT | [page Commons](https://commons.wikimedia.org/wiki/File:%22_11_-_ITALY_-_Alfa_Romeo_Giulietta_reversing_light.jpg) |
+| 60 et 62 | Coffre ouvert (photo recadrée) | `media/Trunk_open.jpg` | AIMHO’S REBELLION 8490s | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2018_HYUNDAI_Creta_facelift_1.6_Brunei_(Trunk_open_view).jpg) |
+| 26 et 82 | Feux de croisement | `media/Dipped_beam.jpg` | Ballista | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Xenon_light.JPG) |
 
 **Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les images et vidéos sont enregistrées au premier chargement. Les MP3 nécessitent une connexion à la première écoute puis sont mis en cache, selon le navigateur et l’espace disponible.
 
