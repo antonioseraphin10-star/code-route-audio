@@ -238,7 +238,9 @@ for (const [label, options] of [["méthodes en erreur", { storage: blocked }], [
       assert(fs.existsSync(file),"Média absent "+file);files.add(file);
     }
   }
-  assert(files.size===16,"Huit photos et huit vidéos attendues");
+  assert(files.size===35,"Huit vidéos avec leur image et dix-neuf photos réelles attendues");
+  App.go("ecfList",{filter:"photo"});
+  assert(App.filtered.length===58,"Filtre photo ou vidéo incomplet");
   App.go("ecfList",{filter:"video"});
   assert(App.filtered.length===22,"Filtre vidéo incomplet");
   App.openEcf(App.filtered[0]);App.ecfNav(1);
