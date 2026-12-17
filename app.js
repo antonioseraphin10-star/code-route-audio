@@ -472,7 +472,7 @@ const App = {
     this.view=view; this.ctx=ctx;
     document.body.setAttribute("data-view",view);
     window.scrollTo(0,0);
-    ({home:this.renderHome,theme:this.renderTheme,course:this.renderCourse,quiz:this.renderQuiz,results:this.renderResults,stats:this.renderStats,ecfList:this.renderEcfList,ecfCard:this.renderEcfCard}[view]).call(this,ctx);
+    ({home:this.renderHome,theme:this.renderTheme,course:this.renderCourse,quiz:this.renderQuiz,results:this.renderResults,stats:this.renderStats,ecfList:this.renderEcfList,ecfCard:this.renderEcfCard,prioList:this.renderPrioList,prioCard:this.renderPrioCard}[view]).call(this,ctx);
   },
   /* Zone sombre du haut (sous la barre du logo) ; lane = bande de marquage au sol. */
   setTop(html,lane){
@@ -524,6 +524,11 @@ const App = {
         <span class="txt"><b>Les 100 questions de l'examinateur</b><small>Photos, vidéos et schémas · Préparer l’oral</small></span>
         <span class="go">${ic("i-arrow")}</span>
       </button>
+      ${window.CODE_PRIO?`<button class="card exam prio-entry" onclick="App.go('prioList')">
+        <span class="examShot prioShot">${CODE_PRIO.scene("right")}</span>
+        <span class="txt"><b>Les priorités en schémas</b><small>Priorité à droite, stop, rond-point, feux · ${CODE_PRIO.cards.length} situations</small></span>
+        <span class="go">${ic("i-arrow")}</span>
+      </button>`:""}
       <div class="sect"><h2>Thèmes</h2><span>${DATA.themes.length} thèmes · ${totalSub} leçons</span></div>
       <div class="card themes two">${rows}</div>`;
   },
@@ -877,6 +882,73 @@ const App = {
     TTS.speakChunks(chunks);
   },
   ecfNav(d){const D=window.ECF_DATA||[];const order=this.filtered||D.map((_,i)=>i);const n=order[order.indexOf(this.ecf.i)+d];if(n==null)return;this.ecf={i:n,revealed:false};this.go("ecfCard");},
+
+  /* ---------- PRIORITÉS EN SCHÉMAS ---------- */
+  renderPrioList(){
+    const app=$("#app"), P=window.CODE_PRIO;
+    this.setTop(`
+      ${this.crumb([{label:"Accueil",go:"App.go('home')"},{label:"Priorités"}])}
+      <h1 class="ptitle">Les priorités en schémas</h1>
+      <p class="prio-intro">Qui passe en premier ? Chaque schéma montre l’ordre de passage avec des numéros.</p>`);
+    if(!P){app.innerHTML='<p style="padding:16px">Données indisponibles.</p>';return;}
+    app.innerHTML=P.families.map(fam=>{
+      const rows=P.cards.map((c,i)=>c.fam!==fam.id?"":`<div class="subrow clickable" role="button" tabindex="0" onclick="App.openPrio(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.openPrio(${i})}">
+        <div class="sid">${String(i+1).padStart(2,"0")}</div>
+        <div class="meta"><b>${typo(c.title)}</b><span>${typo(c.rule.split(/[.:]/)[0])}</span></div>
+        <span style="color:var(--accent)">${ic("i-arrow")}</span>
+      </div>`).join("");
+      return `<div class="sect"><h2>${esc(fam.title)}</h2></div><div class="card" style="padding:4px 0">${rows}</div>`;
+    }).join("");
+  },
+  openPrio(i){this.prio={i:i,picked:null};this.go("prioCard");},
+  renderPrioCard(){
+    const app=$("#app"), P=window.CODE_PRIO, i=this.prio?.i??0, c=P&&P.cards[i];
+    if(!c){this.go("prioList");return;}
+    const n=P.cards.length, fam=P.families.find(x=>x.id===c.fam);
+    this.setTop(`
+      ${this.crumb([{label:"Accueil",go:"App.go('home')"},{label:"Priorités",go:"App.go('prioList')"},{label:"Situation "+(i+1)}])}
+      <div class="qcount"><b>Situation ${i+1}</b><span>sur ${n}</span></div>
+      <div class="qbar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>`);
+    const legend=c.legend.map(([k,t])=>`<li><span class="prio-badge b${k}">${k}</span><span>${typo(t)}</span></li>`).join("");
+    const points=c.points.map(t=>`<li>${typo(t)}</li>`).join("");
+    const signs=c.signs.length?`<div class="prio-signs">${c.signs.map(([k,t])=>`<div>${P.signIcon(k)}<span>${typo(t)}</span></div>`).join("")}</div>`:"";
+    const picked=this.prio.picked, q=c.q;
+    const choices=q.choices.map((t,k)=>{
+      const state=picked==null?"":k===q.answer?" good":k===picked?" bad":"";
+      return `<button class="prio-choice${state}" ${picked!=null?"disabled":""} onclick="App.pickPrio(${k})">${typo(t)}</button>`;
+    }).join("");
+    const verdict=picked==null?"":`<div class="prio-why ${picked===q.answer?"ok":"ko"}"><b>${picked===q.answer?"Bonne réponse.":"Pas tout à fait."}</b> ${typo(q.why)}</div>`;
+    app.innerHTML=`
+      <div class="card prio-card">
+        <div class="prio-fam">${esc(fam?fam.title:"")}</div>
+        <h2 class="prio-title">${typo(c.title)}</h2>
+        <figure class="prio-fig">${P.scene(c.scene)}<figcaption>Vue de dessus · <span class="you-dot"></span> votre voiture</figcaption></figure>
+        <ol class="prio-legend">${legend}</ol>
+        <p class="prio-rule">${typo(c.rule)}</p>
+        <ul class="prio-points">${points}</ul>
+        ${signs}
+        <div class="prio-trap"><b>Attention</b> ${typo(c.trap)}</div>
+        <button class="btn btn-ghost mini prio-listen" onclick="App.readPrio()">${ic("i-speaker","sm")}Écouter</button>
+      </div>
+      <div class="card prio-card prio-quiz">
+        <div class="ecf-label">${ic("i-help","sm")}Entraîne-toi</div>
+        <div class="ecf-q">${typo(q.text)}</div>
+        <div class="prio-choices">${choices}</div>
+        ${verdict}
+      </div>
+      <div class="ecf-nav" style="margin-top:14px">
+        <button class="btn btn-ghost" ${i<=0?"disabled":""} onclick="App.prioNav(-1)">${ic("i-back","sm")}Précédente</button>
+        <button class="btn btn-primary" ${i>=n-1?"disabled":""} onclick="App.prioNav(1)">Suivante${ic("i-arrow","sm")}</button>
+      </div>`;
+  },
+  pickPrio(k){if(this.prio.picked!=null)return;this.prio.picked=k;const y=window.scrollY;this.renderPrioCard();window.scrollTo(0,y);},
+  prioNav(d){const n=window.CODE_PRIO.cards.length,j=this.prio.i+d;if(j<0||j>=n)return;this.openPrio(j);},
+  readPrio(){
+    const c=window.CODE_PRIO.cards[this.prio.i];
+    TTS.unlock();
+    if(TTS.speaking){TTS.cancel();return;}
+    TTS.speakChunks([c.title+".",c.rule,...c.legend.map(([k,t])=>"Numéro "+k+" : "+t),"Attention : "+c.trap]);
+  },
 
   /* ---------- PROGRESSION ---------- */
   renderStats(){

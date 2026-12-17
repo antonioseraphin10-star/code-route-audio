@@ -1,12 +1,13 @@
 /* Service Worker — Code de la Route Révision Audio
    Stratégie : app-shell en cache (offline), réseau d'abord pour la navigation. */
-const CACHE = "cdlr-v17";
+const CACHE = "cdlr-v18";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./data.js",
   "./visuals.js",
+  "./priorites.js",
   "./images.js",
   "./ecf_data.js",
   "./tts.js",
@@ -54,6 +55,9 @@ const ASSETS = [
   "./media/Reversing_light.jpg",
   "./media/Trunk_open.jpg",
   "./media/Dipped_beam.jpg",
+  "./media/Tyre_placard.jpg",
+  "./media/Headrest.jpg",
+  "./media/Position_lights.jpg",
   "./app.js",
   "./tracks.js",
   "./audio/0000.mp3",

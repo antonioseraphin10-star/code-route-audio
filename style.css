@@ -330,3 +330,37 @@ kbd{background:var(--paper);border:1px solid var(--line);color:var(--ink);border
  .audioBar label{font-size:13px}
 }
 .guide .symbol{float:right;width:60px;height:60px;margin:0 0 6px 10px;padding:7px;background:#152b46;color:#ffdc76;border-radius:12px}
+
+/* ---------- Priorités en schémas ---------- */
+.prio-entry{margin-top:12px}
+.prioShot{display:block;overflow:hidden;flex-shrink:0;background:#4c525a}
+.prioShot svg{width:100%;height:100%;display:block}
+.prio-intro{color:#c9d3e0;font-size:14px;margin-top:6px}
+.prio-card{padding:16px}
+.prio-card+.prio-card{margin-top:12px}
+.prio-fam{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.prio-title{font-size:20px;line-height:1.2;margin:4px 0 12px}
+.prio-fig{margin:0 -4px}
+.prio-fig svg{width:100%;height:auto;display:block;border-radius:14px}
+.prio-fig figcaption{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px}
+.you-dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:#2563c9}
+.prio-legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.prio-legend li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}
+.prio-badge{flex-shrink:0;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:13.5px;display:grid;place-items:center;margin-top:-1px}
+.prio-badge.b1{background:#1f9d55}.prio-badge.b2{background:#e58a0c}.prio-badge.b3{background:#64748b}
+.prio-rule{font-weight:700;font-size:15.5px;line-height:1.4;margin:14px 0 8px;padding:12px 13px;background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--r-md)}
+.prio-points{margin:0 0 10px;padding-left:20px;font-size:14.5px;line-height:1.45}
+.prio-points li+li{margin-top:4px}
+.prio-signs{display:grid;gap:8px;margin:10px 0}
+.prio-signs>div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.prio-sign{width:38px;height:38px;flex-shrink:0}
+.prio-trap{background:var(--warn-soft);color:#6b4500;border-radius:var(--r-md);padding:11px 13px;font-size:14.5px;line-height:1.4}
+.prio-trap b{display:block;margin-bottom:2px}
+.prio-listen{margin-top:12px}
+.prio-choices{display:grid;gap:8px}
+.prio-choice{text-align:left;font:inherit;font-size:15px;padding:12px 14px;border-radius:var(--r-md);border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.prio-choice:disabled{cursor:default;opacity:1}
+.prio-choice.good{border-color:var(--ok);background:var(--ok-soft);color:#14532d;font-weight:700}
+.prio-choice.bad{border-color:#d14343;background:#fdecec;color:#7f1d1d}
+.prio-why{margin-top:10px;border-radius:var(--r-md);padding:11px 13px;font-size:14.5px;line-height:1.4}
+.prio-why.ok{background:var(--ok-soft);color:#14532d}.prio-why.ko{background:#fdecec;color:#7f1d1d}

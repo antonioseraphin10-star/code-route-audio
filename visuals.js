@@ -348,6 +348,9 @@
   }
   function intersection(s){
     const id=s.id||"priority_right";
+    // Schémas redessinés (priorites.js) quand ils sont chargés ; sinon, anciens dessins.
+    const redrawn=typeof window!=="undefined"&&window.CODE_PRIO&&window.CODE_PRIO.quiz(id);
+    if(redrawn)return redrawn;
     if(id==="roundabout")return roundaboutScene();
     let g=crossroads(id==="t_junction");
     if(id==="yield"){

@@ -50,7 +50,10 @@ window.Reperes=(()=>{
     reverse:["Reversing_light","Pava","CC BY-SA 3.0 IT",CC+"by-sa/3.0/it/",WC+"%22_11_-_ITALY_-_Alfa_Romeo_Giulietta_reversing_light.jpg","Feu de recul allumé : la lumière blanche dans le feu arrière gauche"],
     reflector:["Reversing_light","Pava","CC BY-SA 3.0 IT",CC+"by-sa/3.0/it/",WC+"%22_11_-_ITALY_-_Alfa_Romeo_Giulietta_reversing_light.jpg","Catadioptres : les bandes rouges en bas du pare-chocs arrière, qui renvoient la lumière"],
     trunk:["Trunk_open","AIMHO’S REBELLION 8490s","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"2018_HYUNDAI_Creta_facelift_1.6_Brunei_(Trunk_open_view).jpg","Coffre ouvert : le crochet en haut du hayon se verrouille dans la gâche au bord du coffre"],
-    lowbeam:["Dipped_beam","Ballista (Wikipédia en anglais)","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Xenon_light.JPG","Feux de croisement allumés : la lentille éclairée du projecteur avant"]
+    lowbeam:["Dipped_beam","Ballista (Wikipédia en anglais)","CC BY-SA 3.0",CC+"by-sa/3.0/",WC+"Xenon_light.JPG","Feux de croisement allumés : la lentille éclairée du projecteur avant"],
+    placard:["Tyre_placard","Bindydad123","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"2020_Mazda_3_Liftback_2.0_SkyActiv-G_High_Plus_82.jpg","Plaque des pressions dans l’encadrement de porte : à droite, la voiture chargée ; la flèche sous la roue arrière donne 290 kPa, soit 2,9 bars"],
+    headrest:["Headrest","Santeri Viinamäki","CC BY-SA 4.0",CC+"by-sa/4.0/",WC+"Car_head_restraint.jpg","Appui-tête : appuyer sur le petit bouton du guide, à la base de la tige de droite, puis monter ou descendre l’appui-tête"],
+    position:["Position_lights","Pava","CC BY-SA 3.0 IT",CC+"by-sa/3.0/it/",WC+"%22_12_-_ITALY_-_ALFA_ROMEO_GIULIETTA_PADOVA_Hatchback_rear_light_black.JPG","Feux de position allumés à l’arrière : deux feux rouges, de chaque côté ; à l’avant, ce sont de petits feux blancs"]
   };
   function still(key){
     const [file,author,license,licenseUrl,page,alt]=stills[key];
@@ -101,7 +104,7 @@ window.Reperes=(()=>{
     ["Tableau de bord","27 83","Cherche le thermomètre au-dessus de vaguelettes.","tempwarn"],
     ["Arrière","28","Repère les catadioptres qui renvoient la lumière des autres véhicules.","reflector"],
     ["Tableau de bord","29","Cherche la silhouette d’une voiture avec une porte ouverte.","doorwarn"],
-    ["Avant et arrière","30","Repère les feux de position aux deux extrémités du véhicule."],
+    ["Avant et arrière","30","Repère les feux de position aux deux extrémités du véhicule.","position"],
     ["Console centrale","31 85","Repère le bouton marqué d’un double triangle.","light"],
     ["Roues","32 84","Sur le flanc, cherche un symbole ou la mention TWI. Il indique où trouver le relief dans la rainure montré ici.","tread"],
     ["Poste de conduite","33","Cherche le repère du régulateur, souvent marqué CRUISE.","cruise"],
@@ -109,13 +112,13 @@ window.Reperes=(()=>{
     ["Poste de conduite","35","Repère le symbole du klaxon sur le volant, sans appuyer.","dash"],
     ["Sous le capot","36","Cherche le bouchon portant une burette sur le moteur. La jauge sert à mesurer le niveau.","oilcap"],
     ["Habitacle","37 87","Regarde côté passager, sur le flanc du tableau de bord ou dans la boîte à gants selon le modèle.","airbag"],
-    ["Roues","38 86","Cherche l’étiquette dans l’encadrement de porte ou la trappe à carburant. Lis la ligne correspondant au véhicule chargé."],
+    ["Roues","38 86","Cherche l’étiquette dans l’encadrement de porte ou la trappe à carburant. Lis la ligne correspondant au véhicule chargé.","placard"],
     ["Tableau de bord","39 89","Repère la silhouette traversée par une ceinture diagonale.","beltwarn"],
     ["Arrière","40","Regarde les petites lampes qui éclairent la plaque arrière."],
     ["Places arrière","42 88","Cherche la commande sur le chant de la portière arrière ouverte."],
     ["Poste de conduite","43 91","Cherche le symbole orange des feux de brouillard arrière, avec les rayons vers la droite.","fogswitch"],
     ["Arrière","44","Repère les feux blancs de recul.","reverse"],
-    ["Poste de conduite","45","Repère le bouton à la base d’une tige de l’appui-tête."],
+    ["Poste de conduite","45","Repère le bouton à la base d’une tige de l’appui-tête.","headrest"],
     ["Arrière","46 90","Pense aussi au troisième feu stop, situé plus haut.","thirdbrake"],
     ["Tableau de bord","47","Cherche les témoins lumineux sur le combiné d’instruments.","dash"],
     ["Avant","48 64","Repère la commande intérieure puis le verrou sous le bord avant du capot."],

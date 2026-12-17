@@ -79,7 +79,7 @@ Support pédagogique indépendant de révision. Vérifier les règles à jour su
 
 Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **Avec photo ou vidéo** (ou **Avec vidéo**). Réponds à voix haute, puis touche **Voir la réponse**. Les repères sont indicatifs et varient selon le véhicule. Les 22 fiches vidéo utilisent huit photos et huit séquences muettes de neuf secondes avec légendes. Les crédits et les licences Wikimedia Commons sont accessibles sous chaque vidéo dans **Photo et licence**. Les versions annotées reprennent la licence du cliché correspondant.
 
-60 autres fiches montrent une **photo réelle** (27 photos, sans vidéo) avec son crédit affiché juste dessous. Toutes viennent de Wikimedia Commons, sous licence libre, réduites à 960 px :
+64 autres fiches montrent une **photo réelle** (30 photos, sans vidéo) avec son crédit affiché juste dessous. Toutes viennent de Wikimedia Commons, sous licence libre, réduites à 960 px :
 
 | Fiches | Élément | Fichier | Auteur | Licence | Source |
 |---|---|---|---|---|---|
@@ -110,6 +110,13 @@ Dans **Les 100 questions de l’examinateur**, choisis une zone ou le filtre **A
 | 28 ; 44 | Catadioptres ; feux de recul | `media/Reversing_light.jpg` | Pava | CC BY-SA 3.0 IT | [page Commons](https://commons.wikimedia.org/wiki/File:%22_11_-_ITALY_-_Alfa_Romeo_Giulietta_reversing_light.jpg) |
 | 60 et 62 | Coffre ouvert (photo recadrée) | `media/Trunk_open.jpg` | AIMHO’S REBELLION 8490s | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2018_HYUNDAI_Creta_facelift_1.6_Brunei_(Trunk_open_view).jpg) |
 | 26 et 82 | Feux de croisement | `media/Dipped_beam.jpg` | Ballista | CC BY-SA 3.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Xenon_light.JPG) |
+| 38 et 86 | Plaque des pressions des pneus | `media/Tyre_placard.jpg` | Bindydad123 | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:2020_Mazda_3_Liftback_2.0_SkyActiv-G_High_Plus_82.jpg) |
+| 45 | Bouton de l’appui-tête (photo recadrée) | `media/Headrest.jpg` | Santeri Viinamäki | CC BY-SA 4.0 | [page Commons](https://commons.wikimedia.org/wiki/File:Car_head_restraint.jpg) |
+| 30 | Feux de position arrière allumés | `media/Position_lights.jpg` | Pava | CC BY-SA 3.0 IT | [page Commons](https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_ALFA_ROMEO_GIULIETTA_PADOVA_Hatchback_rear_light_black.JPG) |
+
+## Les priorités en schémas
+
+Depuis l’accueil, **Les priorités en schémas** présente 10 situations : priorité à droite, sortie de parking, cédez-le-passage, stop, rond-point, tourner à gauche, route prioritaire, feux, agent de circulation et véhicules d’urgence. Chaque schéma est une vue de dessus dessinée dans `priorites.js` ; des numéros indiquent l’ordre de passage, expliqué dans la légende. Une question d’entraînement corrigée termine chaque situation. Les questions du quiz qui montrent un carrefour, un stop, un cédez-le-passage ou un rond-point utilisent les mêmes dessins, sans numéros. Le bouton **Écouter** de cette rubrique utilise la voix de l’appareil : ces textes n’ont pas de MP3 enregistré.
 
 **Lecture auto** active ou coupe la lecture des questions. **Écouter** relance la lecture et **Arrêter** l’interrompt. Répondre coupe la voix. Le mode local exige une voix française installée. Les images et vidéos sont enregistrées au premier chargement. Les MP3 nécessitent une connexion à la première écoute puis sont mis en cache, selon le navigateur et l’espace disponible.
 
