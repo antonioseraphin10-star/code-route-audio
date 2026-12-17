@@ -58,14 +58,14 @@ function loadApp({ storage, speech, storageThrowsOnAccess = false }) {
   context.scrollTo = () => {};
   vm.createContext(context);
   vm.runInContext(SEEDED_RANDOM, context);
-  for (const file of ["data.js", "visuals.js", "images.js", "ecf_data.js", "tts.js", "reperes.js", "tracks.js", "app.js"]) {
+  for (const file of ["data.js", "visuals.js", "priorites.js", "images.js", "ecf_data.js", "tts.js", "reperes.js", "tracks.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
   }
   vm.runInContext("globalThis.__App = App; globalThis.__Store = Store; globalThis.__TTS = TTS; globalThis.__typo = typo; globalThis.__sentenceCase = sentenceCase;", context);
   const spoken = [];
   if(!speech)context.__TTS.speakChunks = (chunks) => { spoken.push(chunks); };
   const press = (key) => keyListeners.forEach((fn) => fn({ key, ctrlKey: false, metaKey: false, altKey: false, preventDefault() {} }));
-  return { playerForTest:()=>vm.runInContext('Recorded.player',context), tts:context.__TTS, App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
+  return { context, playerForTest:()=>vm.runInContext('Recorded.player',context), tts:context.__TTS, App: context.__App, Store: context.__Store, typo: context.__typo, sentenceCase: context.__sentenceCase, html: (sel) => document.querySelector(sel).innerHTML, clear: (sel) => { document.querySelector(sel).innerHTML = ""; }, spoken, press };
 }
 
 function memoryStorage() {
@@ -74,7 +74,7 @@ function memoryStorage() {
 }
 
 const storage = memoryStorage();
-const { App, Store, typo, sentenceCase, html, clear, spoken, press } = loadApp({ storage });
+const { App, Store, typo, sentenceCase, html, clear, spoken, press, context: appContext } = loadApp({ storage });
 const themes = vm.runInNewContext(fs.readFileSync("data.js", "utf8") + ";window.CODE_DATA", { window: {} }).themes;
 
 // --- 1. Le mélange garde le bon texte de réponse et toutes les propositions ---
@@ -238,13 +238,42 @@ for (const [label, options] of [["méthodes en erreur", { storage: blocked }], [
       assert(fs.existsSync(file),"Média absent "+file);files.add(file);
     }
   }
-  assert(files.size===43,"Huit vidéos avec leur image et vingt-sept photos réelles attendues");
+  assert(files.size===46,"Huit vidéos avec leur image et trente photos réelles attendues");
   App.go("ecfList",{filter:"photo"});
-  assert(App.filtered.length===82,"Filtre photo ou vidéo incomplet");
+  assert(App.filtered.length===86,"Filtre photo ou vidéo incomplet");
   App.go("ecfList",{filter:"video"});
   assert(App.filtered.length===22,"Filtre vidéo incomplet");
   App.openEcf(App.filtered[0]);App.ecfNav(1);
   assert(App.ecf.i===App.filtered[1],"Navigation hors filtre");
+}
+
+// Rubrique « Les priorités en schémas » : chaque situation a un schéma, une légende et une question.
+{
+  App.go("home");
+  assert(html("#app").includes("App.go('prioList')"),"Accueil : entrée Priorités absente");
+  App.go("prioList");
+  const list=html("#app");
+  const cards=vm.runInContext("CODE_PRIO.cards",appContext);
+  assert(cards.length===10,"Dix situations de priorité attendues");
+  cards.forEach((c,i)=>{
+    assert(list.includes(`App.openPrio(${i})`),"Situation absente de la liste : "+c.title);
+    App.openPrio(i);
+    const page=html("#app");
+    assert(/<svg viewBox="0 0 320 260"/.test(page),"Schéma absent : "+c.title);
+    assert((page.match(/class="prio-badge b\d"/g)||[]).length===c.legend.length,"Légende incomplète : "+c.title);
+    c.legend.forEach(([k])=>assert(page.includes(`>${k}</text>`),"Numéro "+k+" absent du schéma : "+c.title));
+    assert(c.q.answer>=0&&c.q.answer<c.q.choices.length,"Bonne réponse hors liste : "+c.title);
+    App.pickPrio(c.q.answer===0?1:0);
+    assert(html("#app").includes("Pas tout à fait."),"Mauvaise réponse non signalée : "+c.title);
+    assert(html("#app").includes('prio-choice good'),"Bonne réponse non montrée : "+c.title);
+  });
+  App.openPrio(0);App.prioNav(1);
+  assert(App.prio.i===1,"Navigation entre situations");
+  for(const id of ["priority_right","yield","stop","roundabout"]){
+    const out=vm.runInContext(`CODE_VISUALS.render({type:"intersection",id:${JSON.stringify(id)}})`,appContext);
+    assert(out.startsWith('<svg viewBox="0 0 320 200"')&&out.includes("prio-visual"),"Schéma du quiz non remplacé : "+id);
+    assert(!/class="prio-badge|>1<\/text>/.test(out),"Le schéma du quiz révèle la réponse : "+id);
+  }
 }
 
 // Le lecteur doit démarrer au toucher même si aucune API de synthèse n’existe.
